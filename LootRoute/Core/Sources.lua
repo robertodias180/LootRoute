@@ -47,6 +47,10 @@ function Sources:GetRouteSources(itemID, classFile)
 	if ns.Sets:IsOtherClass(itemID, classFile) then
 		return own
 	end
+	local upgradePhase = ns.Sets:UpgradePhase(itemID)
+	if upgradePhase and upgradePhase > Sources.CurrentPhase() then
+		return own -- the upgrade quests aren't out yet
+	end
 	local out = {}
 	for _, source in ipairs(self:Get(base)) do
 		local copy = {}
@@ -256,13 +260,49 @@ local function DropRate(AL, npcID, itemID)
 	return best
 end
 
-local function PhaseActive(AL, content)
-	local phases = AL.Data and AL.Data.ContentPhase
-	if not phases or not content.ContentPhase or type(phases.IsActive) ~= "function" then
-		return true
+-- The content phase LootRoute shows (Classic phase numbers as AtlasLoot uses them: 1 = Molten Core and dungeons,
+-- 2 = Dire Maul and world bosses, 3 = BWL, 4 = ZG, 5 = AQ, 6 = Naxxramas). AtlasLoot itself treats every phase as out.
+function Sources.CurrentPhase()
+	return ns.db and tonumber(ns.db.phase) or 99
+end
+
+--- Marks places from later phases as not available. Called after reading and when the phase setting changes.
+function Sources:ApplyPhase()
+	local current = Sources.CurrentPhase()
+	for _, place in pairs(self.places) do
+		place.available = (place.phase or 0) <= current
 	end
-	local ok, active = pcall(phases.IsActive, phases, content.ContentPhase, content.gameVersion)
-	return not ok or active ~= false
+end
+
+--- Changes the phase setting (also /lr phase N) and refreshes the windows.
+function Sources:SetPhase(phase)
+	if not ns.db or not tonumber(phase) then
+		return
+	end
+	ns.db.phase = math.floor(tonumber(phase))
+	self:ApplyPhase()
+	ns:Fire("WISHLIST_CHANGED")
+end
+
+--- The phase AtlasLoot gives an item (0 if none).
+function Sources:ItemPhase(itemID)
+	local AL = _G.AtlasLoot
+	local phases = type(AL) == "table" and AL.Data and AL.Data.ContentPhase
+	if not phases or type(phases.GetForItemID) ~= "function" then
+		return 0
+	end
+	local ok, phase = pcall(phases.GetForItemID, phases, itemID)
+	return ok and tonumber(phase) or 0
+end
+
+--- Is an item out in the current phase? (Its own phase, and for set upgrades the upgrade's.)
+function Sources:ItemAvailable(itemID)
+	local current = Sources.CurrentPhase()
+	if self:ItemPhase(itemID) > current then
+		return false
+	end
+	local upgradePhase = ns.Sets and ns.Sets.upgradeOf[itemID] and ns.Sets:UpgradePhase(itemID)
+	return not upgradePhase or upgradePhase <= current
 end
 
 ---------------------------------------------------------------------------
@@ -344,13 +384,34 @@ function Sources:WalkContent(AL, data, module, contentKey, content)
 		factionID = content.FactionID,
 		levelMin = levels[1],
 		levelMax = levels[3],
-		available = PhaseActive(AL, content),
+		phase = tonumber(content.ContentPhase),
 	}
 	self.places[place.key] = place
+
+	-- Bosses added in a later phase than their instance get a place of their own, so they can be hidden.
+	local laterPlaces = {}
+	local function PlaceForBoss(boss)
+		local bossPhase = tonumber(boss.ContentPhase)
+		if not bossPhase or bossPhase <= (place.phase or 0) then
+			return place
+		end
+		if not laterPlaces[bossPhase] then
+			local later = {}
+			for k, v in pairs(place) do
+				later[k] = v
+			end
+			later.key = place.key .. ":p" .. bossPhase
+			later.phase = bossPhase
+			self.places[later.key] = later
+			laterPlaces[bossPhase] = later
+		end
+		return laterPlaces[bossPhase]
+	end
 
 	for bossIndex, boss in ipairs(content.items) do
 		if type(boss) == "table" then
 			local bossName = boss.name or SafeCall(content.GetNameForItemTable, content, bossIndex, true) or "?"
+			local bossPlace = PlaceForBoss(boss)
 			ForEachLootTable(AL, data, module, contentKey, bossIndex, boss, function(rows, tableType)
 				if tableType == "Set" then
 					return -- set pages list set IDs; their pieces are on the bosses already
@@ -363,12 +424,12 @@ function Sources:WalkContent(AL, data, module, contentKey, content)
 							if kind == "faction" then
 								-- Rows without a standing marker (e.g. Darkmoon Faire tickets) aren't reputation rewards.
 								if standing then
-									self:AddSource(itemID, { kind = "rep", place = place, boss = bossName, standing = standing })
+									self:AddSource(itemID, { kind = "rep", place = bossPlace, boss = bossName, standing = standing })
 								end
 							else
 								self:AddSource(itemID, {
 									kind = "drop",
-									place = place,
+									place = bossPlace,
 									boss = bossName,
 									trash = boss.ExtraList and true or nil,
 									rate = DropRate(AL, boss.npcID, itemID),
@@ -442,6 +503,7 @@ function Sources:Walk(AL, modules)
 		end
 		return a.name < b.name
 	end)
+	self:ApplyPhase()
 	if ns.Bis then
 		ns.Bis:Build(AL)
 	end

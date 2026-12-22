@@ -17,7 +17,6 @@ local done = {}
 local STEP_SPECS, STEP_SETUP, FIRST_SLOT = 0, 1, 2
 local step = STEP_SPECS -- then STEP_SETUP, then one step per slot group, then the summary
 local candidates = {}
-local EMPTY = {}
 local viewChecks = {} -- per-page "show items for this spec" toggles
 local hiddenSpecs = {} -- [spec key] = true: unticked on the slot pages (not saved)
 
@@ -80,14 +79,20 @@ local function BuildCandidates(group)
 		itemIDs[itemID] = true
 	end
 	for itemID in pairs(itemIDs) do
-		local allowed = bisItems[itemID] == true
-		for _, source in ipairs(allowed and EMPTY or ns.Sources:GetRouteSources(itemID)) do
-			if SourceAllowed(source) then
-				allowed = true
-				break
+		-- Only items that are out in the current phase: from a place or boss that is, or with no drop at all
+		-- (a BiS item that is crafted or a quest reward).
+		local sources = ns.Sources:GetRouteSources(itemID)
+		local allowed, anyAvailable = false, false
+		for _, source in ipairs(sources) do
+			if source.place.available ~= false then
+				anyAvailable = true
+				allowed = allowed or SourceAllowed(source)
 			end
 		end
-		if allowed then
+		if bisItems[itemID] and (anyAvailable or #sources == 0) then
+			allowed = true -- your specs' BiS items show whatever the source filters say
+		end
+		if allowed and ns.Sources:ItemAvailable(itemID) then
 			local itemGroup, canUse = ns.Slots.Classify(itemID, classFile)
 			if itemGroup == group and canUse and not (hideOtherSets and ns.Sets:IsOtherClass(itemID, classFile)) then
 				table.insert(out, itemID)
@@ -438,9 +443,27 @@ local function CreateSetupPanel(parent)
 	end)
 	setup.levelBox = levelBox
 
+	local phaseLabel = W.Text(panel, "GameFontHighlightSmall")
+	phaseLabel:SetPoint("TOPLEFT", levelLabel, "BOTTOMLEFT", 0, -16)
+	phaseLabel:SetText("Current phase")
+	local phaseBox = W.EditBox(panel, 34, true)
+	phaseBox:SetMaxLetters(1)
+	phaseBox:SetPoint("LEFT", phaseLabel, "RIGHT", 10, 0)
+	local phaseHint = W.Text(panel, "GameFontDisableSmall")
+	phaseHint:SetPoint("TOPLEFT", phaseLabel, "BOTTOMLEFT", 0, -8)
+	phaseHint:SetText("Later raids, bosses and items are hidden. 1 MC and dungeons, 2 Dire Maul and world bosses, "
+		.. "3 BWL, 4 ZG, 5 AQ and T0.5, 6 Naxx")
+	phaseBox:SetScript("OnTextChanged", function(self, userInput)
+		local value = tonumber(self:GetText())
+		if userInput and value and value >= 1 then
+			ns.Sources:SetPhase(value)
+		end
+	end)
+	setup.phaseBox = phaseBox
+
 	setup.hideObtained = W.Check(panel, "Hide items I already have", nil,
 		function(checked) settings.hideObtained = checked end)
-	setup.hideObtained:SetPoint("TOPLEFT", levelLabel, "BOTTOMLEFT", -4, -10)
+	setup.hideObtained:SetPoint("TOPLEFT", phaseHint, "BOTTOMLEFT", -4, -10)
 
 	setup.hideOtherClassSets = W.Check(panel, "Hide set pieces meant for other classes",
 		"Set pieces are tagged with their class and tier (e.g. Paladin T0.5). Dungeon sets can be worn by anyone; "
@@ -460,6 +483,7 @@ local function CreateSetupPanel(parent)
 		self.hideObtained:SetChecked(settings.hideObtained)
 		self.hideOtherClassSets:SetChecked(settings.hideOtherClassSets)
 		self.levelBox:SetText(tostring(MaxLevel()))
+		self.phaseBox:SetText(tostring(ns.Sources.CurrentPhase()))
 		local state = ns.Sources.state
 		if state == "ready" then
 			self.status:SetText("|cff40ff40AtlasLoot " .. ns.Sources:StateText() .. "|r")

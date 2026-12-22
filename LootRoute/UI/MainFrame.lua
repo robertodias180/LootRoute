@@ -72,6 +72,9 @@ local function Create()
 	wizardButton:SetPoint("BOTTOMRIGHT", -8, 4)
 	UI.wizardButton = wizardButton
 
+	local soundButton = ns.SoundPicker:CreateButton(frame)
+	soundButton:SetPoint("BOTTOMLEFT", 8, 4)
+
 	ns.RouteTab:Create(UI.panels.route)
 	ns.WishlistTab:Create(UI.panels.wishlist)
 

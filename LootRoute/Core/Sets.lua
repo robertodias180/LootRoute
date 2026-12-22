@@ -36,6 +36,8 @@ end
 
 -- Tier 0.5 pieces come from an upgrade quest that takes the tier 0 piece of the same slot.
 Sets.UPGRADES_FROM = { ["T0.5"] = "T0" }
+-- The phase the upgrade quests come out (Classic: the tier 0.5 quests arrived with phase 5).
+Sets.UPGRADE_PHASE = { ["T0.5"] = 5 }
 
 Sets.byItem = {}     -- [itemID] = { setID, name, tier, classFile }
 Sets.upgradeOf = {}  -- [T0.5 itemID] = T0 itemID
@@ -97,6 +99,12 @@ function Sets:Build(sets, slotOf)
 			end
 		end
 	end
+end
+
+--- The phase an upgraded piece's quest comes out, or nil if the item isn't an upgrade.
+function Sets:UpgradePhase(itemID)
+	local info = self.upgradeOf[itemID] and self.byItem[itemID]
+	return info and Sets.UPGRADE_PHASE[info.tier] or nil
 end
 
 function Sets:Info(itemID)

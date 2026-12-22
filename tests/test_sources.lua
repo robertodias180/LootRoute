@@ -20,6 +20,7 @@ local function MakeAtlasLoot()
 			items = {
 				{ name = "Darkmaster Gandling", npcID = 1853, [NORMAL] = { { 1, 13937 }, { 2, 14514 } } },
 				{ name = "Trash", ExtraList = true, [NORMAL] = { { 1, 16254 } } },
+				{ name = "Kirtonos", ContentPhase = 5, [NORMAL] = { { 1, 13955 } } },
 				{ name = "Dungeon Set 1", TableType = "Set", [NORMAL] = { { 1, 181 } } },
 			},
 		}, "Dungeons"),
@@ -103,6 +104,7 @@ local function MakeAtlasLoot()
 end
 
 local function Build()
+	ns.db = ns.db or { phase = 1 }
 	Sources:Reset()
 	local state
 	Sources:Build(function(s) state = s end)
@@ -143,6 +145,20 @@ T.test("raids and world bosses are classified; phases not out yet are unavailabl
 	T.eq(azuregos.place.kind, "raid")
 	T.eq(azuregos.place.worldBoss, true)
 	T.eq(azuregos.place.available, false)
+end)
+
+T.test("a boss from a later phase than its instance is hidden until that phase", function()
+	local kirtonos = Sources:Get(13955)[1]
+	local gandling = Sources:Get(13937)[1]
+	T.eq(kirtonos.place.name, "Scholomance")
+	T.eq(kirtonos.place.phase, 5)
+	T.eq(kirtonos.place.available, false)
+	T.eq(gandling.place.available, true)
+	Sources:SetPhase(5)
+	T.eq(kirtonos.place.available, true)
+	T.eq(Sources:Get(19132)[1].place.available, true) -- Azuregos, phase 2
+	Sources:SetPhase(1)
+	T.eq(kirtonos.place.available, false)
 end)
 
 T.test("reputation items get the lowest standing that sells them", function()

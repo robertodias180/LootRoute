@@ -92,7 +92,8 @@ function Debug.Lines()
 			table.insert(specs, key)
 		end
 	end
-	Add("Settings: dungeons %s, raids %s, rep %s, levels above %d, specs %s", YesNo(settings.dungeons),
+	Add("Settings: phase %d, dungeons %s, raids %s, rep %s, levels above %d, specs %s", ns.Sources.CurrentPhase(),
+		YesNo(settings.dungeons),
 		YesNo(settings.raids), YesNo(settings.reputation), settings.levelAbove or 0,
 		#specs > 0 and table.concat(specs, ", ") or "none")
 

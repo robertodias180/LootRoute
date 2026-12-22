@@ -207,7 +207,7 @@ local function UpdateRow(row, data)
 		if entry.reason == "level" then
 			row.right:SetText(("%sNeeds level %d|r"):format(RED, place.levelMin))
 		else
-			row.right:SetText(GREY .. "Not available yet|r")
+			row.right:SetText(("%sPhase %s|r"):format(GREY, tostring(place.phase or "?")))
 		end
 		row.subRight:SetText(("%d item%s"):format(entry.count, entry.count == 1 and "" or "s"))
 	else
@@ -290,8 +290,8 @@ function RouteTab:Refresh()
 	else
 		local route = ns:BuildRoute()
 		local left = wanted - obtained
-		summary:SetText(("%d item%s to go (%d obtained). Best places first:"):format(
-			left, left == 1 and "" or "s", obtained))
+		summary:SetText(("%d item%s to go (%d obtained), phase %d. Best places first:"):format(
+			left, left == 1 and "" or "s", obtained, ns.Sources.CurrentPhase()))
 		if #route.upgrades > 0 then
 			table.insert(rows, { type = "header", text = "Ready to upgrade", note = "you have the base piece" })
 			for _, upgrade in ipairs(route.upgrades) do
@@ -301,7 +301,7 @@ function RouteTab:Refresh()
 		Section(rows, "Farm", "repeatable dungeons, most wanted items first", route.farm, "entry", true)
 		Section(rows, "This week", "raids and world bosses", route.weekly, "entry", true)
 		Section(rows, "Reputation", "faction rewards", route.reputation, "entry", false)
-		Section(rows, "Not yet", "too low level or not available", route.later, "later", false)
+		Section(rows, "Not yet", "too low level, or a later phase", route.later, "later", false)
 		if #route.unsourced > 0 then
 			table.insert(rows, { type = "header", text = "No source found", note = "not in AtlasLoot's loot tables" })
 			for _, itemID in ipairs(route.unsourced) do

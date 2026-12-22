@@ -38,14 +38,19 @@ function Tracker:CheckAll()
 	end
 	local newly = {}
 	for itemID in pairs(ns.char.wishlist) do
+		-- Alert first (it skips items already obtained), unless the drop alerted a moment ago.
+		local alerted = not ns.char.obtained[itemID] and Has(itemID) and ns.Alerts
+			and ns.Alerts:Check(itemID, "is yours. Ticked off your wishlist")
 		if self:CheckItem(itemID) then
-			table.insert(newly, itemID)
+			table.insert(newly, { itemID = itemID, alerted = alerted })
 		end
 	end
 	if #newly > 0 then
-		for _, itemID in ipairs(newly) do
-			local link = select(2, ns.GetItemInfo(itemID)) or ("item " .. itemID)
-			ns:Print("got " .. link .. "! Ticked off your wishlist.")
+		for _, got in ipairs(newly) do
+			if not got.alerted then
+				local link = select(2, ns.GetItemInfo(got.itemID)) or ("item " .. got.itemID)
+				ns:Print("got " .. link .. "! Ticked off your wishlist.")
+			end
 		end
 		ns:Fire("WISHLIST_CHANGED")
 	end

@@ -37,8 +37,15 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
   class's set can be upgraded. So for your class the route sends you to farm that T0 piece ("farm X, then do its
   upgrade quest"); once you own it, the piece moves to *Ready to upgrade*. Other classes' T0.5 pieces aren't offered.
 - Items are ticked off automatically when they show up in your bags, bank or equipment.
+- **Drop sound**: when a wishlist item drops (your loot window or a group roll) or lands in your bags, LootRoute
+  plays a sound and says so in chat and on screen. Pick the sound with the **Drop sound** button at the bottom of the
+  window (or `/lr sound`): click a sound to hear it and choose it, or pick "No sound".
+- **Phase**: set the content phase your realm is on (setup page, or `/lr phase 1`). Raids, bosses and items from
+  later phases are hidden (AtlasLoot's phase numbers: 1 MC and dungeons, 2 Dire Maul and world bosses, 3 BWL, 4 ZG,
+  5 AQ and the T0.5 upgrade quests, 6 Naxx). Places with no phase in AtlasLoot (e.g. Forever's own dungeons) always
+  show.
 
-Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr debug` (what
+Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr phase <n>`, `/lr sound`, `/lr debug` (what
 LootRoute sees, for bug reports).
 
 ## How the ranking works

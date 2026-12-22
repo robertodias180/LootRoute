@@ -41,6 +41,8 @@ local CHAR_DEFAULTS = {
 
 local GLOBAL_DEFAULTS = {
 	frame = {}, -- saved window position
+	phase = 1, -- content phase the realm is on: later raids, bosses and items are hidden
+	dropSound = "RAID_WARNING", -- sound when a wishlist item drops (Alerts.SOUNDS)
 }
 
 local function ApplyDefaults(target, defaults)
@@ -221,6 +223,13 @@ SlashCmdList.LOOTROUTE = function(msg)
 		end
 	elseif cmd == "sources" then
 		ShowSources(rest)
+	elseif cmd == "phase" then
+		if tonumber(rest) then
+			ns.Sources:SetPhase(rest)
+		end
+		ns:Print(("showing content up to phase %d. Change it with /lr phase <1-6>."):format(ns.Sources.CurrentPhase()))
+	elseif cmd == "sound" then
+		ns.SoundPicker:Toggle()
 	elseif cmd == "debug" then
 		ns.Debug.Print()
 	elseif cmd == "reload" then
@@ -233,6 +242,8 @@ SlashCmdList.LOOTROUTE = function(msg)
 		print("   /lr add <item link> - add an item to your wishlist")
 		print("   /lr sources <item link> - print where an item comes from")
 		print("   /lr reload - re-read AtlasLoot's data")
+		print("   /lr phase <1-6> - the content phase your realm is on (later raids and items are hidden)")
+		print("   /lr sound - choose the sound played when a wishlist item drops")
 		print("   /lr debug - print what LootRoute sees (for bug reports)")
 	end
 end

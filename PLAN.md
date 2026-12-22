@@ -26,6 +26,7 @@ of places to farm: places with more of your items (and better drop rates) come f
 | 4b. Sets | Class + tier tags (T0–T3), T0.5 farmed via its T0 piece, "Ready to upgrade", hide other classes' sets | Done, needs in-game test |
 | 4c. Specs | Spec page first in the wizard, items matched to specs by stats, spec badges and per-spec view toggles; T0.5 only for your own class | Done, needs in-game test |
 | 4d. Fixes from first test (0.3.1–0.4.0) | Load AtlasLoot modules from the addon list, `/lr debug`, route groups items under each place, tabs lined up, BiS lists sort the wizard | Done, needs in-game test |
+| 4e. Drop sound + phase (0.5.0) | Sound when a wishlist item drops, picker of game sounds; current-phase setting hides later raids, bosses, items and T0.5 | Done, needs in-game test |
 | 5. Next | Fixes from the first in-game test; waypoints to entrances; quest rewards if AtlasLoot Forever has them | To do |
 
 ## To check in game (first test)
@@ -43,6 +44,8 @@ of places to farm: places with more of your items (and better drop rates) come f
 10. With Prot picked, the Main Hand page starts with AtlasLoot's Paladin Tank list (Sageblade first, marked "BiS Prot",
     Blade of Necromancy among them). The setup page says "... and N BiS lists".
 11. Route: each place is followed by its items, one per line, with boss and chance. Route/Wishlist tabs sit level.
+12. Phase 1: no BWL/ZG/AQ/Naxx items in the wizard, no T0.5 pieces; `/lr phase 3` brings BWL back.
+13. Drop sound: the button at the bottom left opens the list; clicking a sound plays it. Looting a wishlist item plays it.
 
 ## Open risks
 
@@ -57,4 +60,5 @@ of places to farm: places with more of your items (and better drop rates) come f
 - Spec matching reads "Equip:" tooltip lines in English; other client languages only get the base stats.
 - Set classes/tiers are a table of Classic set IDs (Sets.lua). If Forever changed the T0.5 upgrade or added new
   class sets, those show as e.g. "T7 set" without a class until added to the table.
-- AtlasLoot's "content phase" setting could mark some places "Not available yet" if Forever's phases differ.
+- Phases use AtlasLoot's Classic phase numbers. If Forever's phase plan differs (e.g. Dire Maul in phase 1), places
+  may be hidden or shown wrongly; T0.5 upgrade quests are assumed to arrive in phase 5 as in Classic.

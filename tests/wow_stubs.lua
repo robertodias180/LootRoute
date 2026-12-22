@@ -24,6 +24,7 @@ function stubs.Install(opts)
 	_G.UnitLevel = function() return opts.level or 60 end
 	_G.UnitClass = function() return "Warrior", opts.class or "WARRIOR" end
 	_G.time = os.time
+	_G.GetTime = os.clock
 	_G.geterrorhandler = function() return function(err) error(err, 0) end end
 	_G.SlashCmdList = {}
 	_G.UISpecialFrames = {}

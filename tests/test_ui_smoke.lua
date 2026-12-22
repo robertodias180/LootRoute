@@ -272,3 +272,41 @@ T.test("ui: looting a wishlist item ticks it off", function()
 	local route = ns:BuildRoute()
 	T.eq(#route.weekly, 0)
 end)
+
+T.test("ui: a wishlist item in the loot window or a roll plays the chosen sound, once", function()
+	local played = {}
+	_G.PlaySound = function(id, channel) table.insert(played, id .. ":" .. tostring(channel)) return true end
+	ns.Alerts:Reset()
+	ns:SetWanted(1001, true)
+	_G.GetNumLootItems = function() return 2 end
+	_G.GetLootSlotLink = function(slot) return slot == 1 and "|Hitem:5555|h[Junk]|h" or "|Hitem:1001|h[Helm A]|h" end
+	Fire("LOOT_READY")
+	T.eq(#played, 1)
+	T.eq(played[1], "8959:Master") -- raid warning, the default
+	Fire("LOOT_OPENED") -- the same drop again: quiet
+	T.eq(#played, 1)
+
+	-- Pick another sound in the picker window: it plays as a preview and is used from then on.
+	ns.SoundPicker:Toggle()
+	ns.Alerts.SetCurrent("READY_CHECK")
+	ns:Fire("SOUND_CHANGED")
+	ns.Alerts:Reset()
+	_G.GetLootRollItemLink = function() return "|Hitem:1001|h[Helm A]|h" end
+	Fire("START_LOOT_ROLL", 7)
+	T.eq(played[#played], "8960:Master")
+
+	ns.Alerts.SetCurrent("NONE")
+	ns.Alerts:Reset()
+	local before = #played
+	Fire("START_LOOT_ROLL", 8)
+	T.eq(#played, before)
+	ns.Alerts.SetCurrent("RAID_WARNING")
+end)
+
+T.test("ui: /lr phase changes the phase", function()
+	SlashCmdList.LOOTROUTE("phase 3")
+	T.eq(ns.Sources.CurrentPhase(), 3)
+	SlashCmdList.LOOTROUTE("phase 1")
+	T.eq(ns.Sources.CurrentPhase(), 1)
+	SlashCmdList.LOOTROUTE("sound")
+end)
