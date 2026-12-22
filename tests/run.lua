@@ -37,7 +37,7 @@ function T.test(name, func)
 	end
 end
 
-local files = { "test_scoring", "test_sources", "test_sets", "test_specs", "test_atlasloot_real", "test_ui_smoke" }
+local files = { "test_scoring", "test_sources", "test_sets", "test_specs", "test_bis", "test_atlasloot_real", "test_ui_smoke" }
 for _, name in ipairs(files) do
 	print(name)
 	stubs.Install()

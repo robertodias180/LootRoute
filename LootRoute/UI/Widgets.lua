@@ -250,7 +250,7 @@ end)
 function W.BestSourceText(itemID)
 	local list = ns.Sources:GetRouteSources(itemID)
 	if #list == 0 then
-		return "|cff808080No source in AtlasLoot|r"
+		return "|cff808080No drop in AtlasLoot (quest, crafted or world drop?)|r"
 	end
 	-- The drop with the best rate; a reputation source only if nothing drops it.
 	local best

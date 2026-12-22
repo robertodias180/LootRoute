@@ -21,9 +21,13 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
   suits; untick a spec at the top of the page to hide items that only suit it. Only items your class can wear.
   Specs are matched by stats (strength/attack power for melee, spell damage for casters, healing/mp5 for healers,
   defense for tanks); "Equip:" lines are read in English.
+- **BiS first**: with AtlasLoot Forever's BestInSlot module ("Forever Phase 0 Pre-BiS"), each slot lists the BiS
+  items of your specs first, marked `BiS Prot` or `#3 Ret` (their place on AtlasLoot's list). Items on a list always
+  show, even crafted or quest items AtlasLoot has no drop for. A spec without a list of its own uses one of the same
+  role (e.g. rogue Assassination uses Combat).
 - **Route** tab: *Farm* (dungeons, ranked by expected wanted drops per run), *This week* (raids and world bosses,
   with lockouts), *Reputation* (what's ready to buy, how many standings to go), *Not yet* (too low level).
-  Hover a place to see each item, boss and drop chance.
+  Under each place, every item on its own line with the boss that drops it and the chance per run.
 - **Wishlist** tab: everything you picked, with its best source. Add one item by shift-clicking it into the box,
   or a whole tier/dungeon set with **Add a set...**.
 - **Set pieces are tagged** with class and tier, e.g. `Paladin T0.5`, `Mage T1` (class-coloured), in the
@@ -34,7 +38,8 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
   upgrade quest"); once you own it, the piece moves to *Ready to upgrade*. Other classes' T0.5 pieces aren't offered.
 - Items are ticked off automatically when they show up in your bags, bank or equipment.
 
-Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`.
+Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr debug` (what
+LootRoute sees, for bug reports).
 
 ## How the ranking works
 

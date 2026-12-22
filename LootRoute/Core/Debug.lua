@@ -79,6 +79,12 @@ function Debug.Lines()
 	Add("Sources: %s, %d items; dungeons %d, raids %d, factions %d; %d sets", Sources.state, Count(Sources.index),
 		kinds.dungeon or 0, kinds.raid or 0, kinds.faction or 0, #Sources.sets)
 
+	local bisSpecs = {}
+	for spec, info in pairs(ns.Bis.lists[classFile] or {}) do
+		table.insert(bisSpecs, ("%s (%s)"):format(spec, tostring(info.name)))
+	end
+	Add("BiS lists: %d in total; yours: %s", ns.Bis.count or 0, #bisSpecs > 0 and table.concat(bisSpecs, ", ") or "none")
+
 	local settings = ns.char.settings
 	local specs = {}
 	for key, on in pairs(settings.specs) do

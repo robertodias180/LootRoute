@@ -25,6 +25,7 @@ of places to farm: places with more of your items (and better drop rates) come f
 | 4. Tracking | Auto-tick obtained items, run counter, wishlist line on item tooltips | Done, needs in-game test |
 | 4b. Sets | Class + tier tags (T0–T3), T0.5 farmed via its T0 piece, "Ready to upgrade", hide other classes' sets | Done, needs in-game test |
 | 4c. Specs | Spec page first in the wizard, items matched to specs by stats, spec badges and per-spec view toggles; T0.5 only for your own class | Done, needs in-game test |
+| 4d. Fixes from first test (0.3.1–0.4.0) | Load AtlasLoot modules from the addon list, `/lr debug`, route groups items under each place, tabs lined up, BiS lists sort the wizard | Done, needs in-game test |
 | 5. Next | Fixes from the first in-game test; waypoints to entrances; quest rewards if AtlasLoot Forever has them | To do |
 
 ## To check in game (first test)
@@ -39,6 +40,9 @@ of places to farm: places with more of your items (and better drop rates) come f
 8. Set pieces show tags like "Paladin T0.5"; your class's T0.5 pieces appear in the wizard and route to their T0 piece;
    other classes' T0.5 pieces don't appear.
 9. Spec page lists your class's specs; slot pages show badges (e.g. "Prot / Ret") that look right for the items.
+10. With Prot picked, the Main Hand page starts with AtlasLoot's Paladin Tank list (Sageblade first, marked "BiS Prot",
+    Blade of Necromancy among them). The setup page says "... and N BiS lists".
+11. Route: each place is followed by its items, one per line, with boss and chance. Route/Wishlist tabs sit level.
 
 ## Open risks
 
@@ -48,8 +52,8 @@ of places to farm: places with more of your items (and better drop rates) come f
 - A public GitHub copy "AtlasLootOctoForever" turned out to be Turtle WoW data repackaged for the Forever client, not
   AtlasLoot Forever's data. Its dungeon/raid tables read fine (36 dungeons, 23 raids); its factions use a different
   format that LootRoute doesn't read. Not used for the default tests.
-- AtlasLoot Forever's best-in-slot lists live in an `AtlasLootClassic_BiS` folder I haven't seen. With it, the wizard
-  could mark BiS items per spec on top of the stat matching.
+- BiS lists are read from AtlasLoot's `AtlasLootClassic_BiS` module by list name ("Paladin Tank BiS (Phase 0)"); the
+  format comes from public notes on AtlasLoot Forever, not from the files themselves. `/lr debug` lists which were found.
 - Spec matching reads "Equip:" tooltip lines in English; other client languages only get the base stats.
 - Set classes/tiers are a table of Classic set IDs (Sets.lua). If Forever changed the T0.5 upgrade or added new
   class sets, those show as e.g. "T7 set" without a class until added to the table.

@@ -62,7 +62,7 @@ end
 function stubs.LoadCore(root)
 	local ns = {}
 	for _, file in ipairs({ "Core/Init.lua", "Core/Slots.lua", "Core/Scoring.lua", "Core/Sources.lua", "Core/Sets.lua",
-		"Core/Specs.lua" }) do
+		"Core/Specs.lua", "Core/Bis.lua" }) do
 		local chunk = assert(loadfile(root .. "/LootRoute/" .. file))
 		chunk("LootRoute", ns)
 	end

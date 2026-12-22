@@ -17,6 +17,7 @@ local done = {}
 local STEP_SPECS, STEP_SETUP, FIRST_SLOT = 0, 1, 2
 local step = STEP_SPECS -- then STEP_SETUP, then one step per slot group, then the summary
 local candidates = {}
+local EMPTY = {}
 local viewChecks = {} -- per-page "show items for this spec" toggles
 local hiddenSpecs = {} -- [spec key] = true: unticked on the slot pages (not saved)
 
@@ -74,9 +75,13 @@ local function BuildCandidates(group)
 	for itemID in pairs(ns.Sets.upgradeOf) do
 		itemIDs[itemID] = true
 	end
+	local bisItems = ns.Bis:Items(classFile, ns.Specs.Chosen())
+	for itemID in pairs(bisItems) do
+		itemIDs[itemID] = true
+	end
 	for itemID in pairs(itemIDs) do
-		local allowed = false
-		for _, source in ipairs(ns.Sources:GetRouteSources(itemID)) do
+		local allowed = bisItems[itemID] == true
+		for _, source in ipairs(allowed and EMPTY or ns.Sources:GetRouteSources(itemID)) do
 			if SourceAllowed(source) then
 				allowed = true
 				break
@@ -99,27 +104,32 @@ local function VisibleItems()
 	local hideObtained = ns.char.settings.hideObtained
 	local chosen = ns.Specs.Chosen()
 	local viewed = ViewedSpecs()
+	local classFile = select(2, UnitClass("player"))
 	local shown, loading = {}, 0
 	local info = {}
 	for _, itemID in ipairs(candidates) do
 		local name, quality, itemLevel, minLevel = W.ItemInfo(itemID)
 		-- With specs picked, only items that suit one of the viewed specs (wishlisted items always stay).
 		local suited = {}
-		if name and #chosen > 0 then
+		local bisRank = ns.Bis:Best(classFile, viewed, itemID)
+		if name and #chosen > 0 and not bisRank then
 			suited = ns.Specs.SuitedChosen(itemID, viewed) -- nil while the item's stats load
 		end
 		if not name or not suited then
 			loading = loading + 1
 		elseif (quality or 0) >= MIN_QUALITY and (minLevel or 0) <= maxLevel
-			and (#chosen == 0 or #suited > 0 or ns:IsWanted(itemID))
+			and (#chosen == 0 or bisRank or #suited > 0 or ns:IsWanted(itemID))
 			and (search == "" or name:lower():find(search, 1, true))
 			and not (hideObtained and not ns:IsWanted(itemID) and ns.Tracker.Has(itemID)) then
-			info[itemID] = { level = itemLevel or 0, minLevel = minLevel or 0, wanted = ns:IsWanted(itemID) }
+			info[itemID] = { level = itemLevel or 0, minLevel = minLevel or 0, bis = bisRank or math.huge }
 			table.insert(shown, itemID)
 		end
 	end
 	table.sort(shown, function(a, b)
 		local ia, ib = info[a], info[b]
+		if ia.bis ~= ib.bis then
+			return ia.bis < ib.bis
+		end
 		if ia.level ~= ib.level then
 			return ia.level > ib.level
 		end
@@ -202,7 +212,12 @@ local function UpdateRow(row, itemID)
 	row.level:SetText(table.concat(parts, "  "))
 	row.source:SetText(W.BestSourceText(itemID))
 	local chosen = ns.Specs.Chosen()
-	row.specs:SetText(#chosen > 1 and ns.Specs.Badges(ns.Specs.SuitedChosen(itemID, chosen)) or "")
+	local _, bisText = ns.Bis:Best(select(2, UnitClass("player")), chosen, itemID)
+	if bisText ~= "" then
+		row.specs:SetText(bisText)
+	else
+		row.specs:SetText(#chosen > 1 and ns.Specs.Badges(ns.Specs.SuitedChosen(itemID, chosen)) or "")
+	end
 	row.check:SetChecked(ns:IsWanted(itemID))
 end
 
@@ -286,8 +301,8 @@ local function ShowStep(newStep)
 	elseif group then
 		stepText:SetText(("Step %d of %d"):format(step - FIRST_SLOT + 1, slots))
 		titleText:SetText(group.label)
-		hintText:SetText(("Which %s items do you want to farm? Best item level first. Shift-click to link."):format(
-			group.label:lower()))
+		hintText:SetText(("Which %s items do you want to farm? BiS for your specs first, then by item level. "
+			.. "Shift-click to link."):format(group.label:lower()))
 		searchBox:SetText("")
 		LayoutViewChecks()
 		candidates = BuildCandidates(group)

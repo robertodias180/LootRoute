@@ -68,7 +68,9 @@ function Sources:StateText()
 		for _ in pairs(self.places) do
 			places = places + 1
 		end
-		return ("read %d items from %d places in AtlasLoot."):format(items, places)
+		local bis = ns.Bis and ns.Bis.count or 0
+		return ("read %d items from %d places in AtlasLoot%s."):format(items, places,
+			bis > 0 and (", and %d BiS lists"):format(bis) or "")
 	elseif self.state == "missing" then
 		return "AtlasLoot is not installed or not enabled. LootRoute needs it for item sources."
 	elseif self.state == "nodata" then
@@ -440,6 +442,9 @@ function Sources:Walk(AL, modules)
 		end
 		return a.name < b.name
 	end)
+	if ns.Bis then
+		ns.Bis:Build(AL)
+	end
 	if ns.Sets then
 		ns.Sets:Build(self.sets, function(itemID)
 			local group = ns.Slots.Classify(itemID)

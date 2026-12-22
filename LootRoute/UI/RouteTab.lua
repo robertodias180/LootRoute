@@ -15,16 +15,35 @@ local KIND_ICON = {
 
 local list, summary
 
-local function ItemNames(entry, maxCount)
-	local names = {}
-	for index, item in ipairs(entry.items) do
-		if index > maxCount then
-			table.insert(names, ("%s+%d more|r"):format(GREY, #entry.items - maxCount))
-			break
+-- The bosses to kill at a place, in the order of its items (best chance first).
+local function BossNames(entry)
+	local names, seen = {}, {}
+	for _, item in ipairs(entry.items) do
+		for _, boss in ipairs(item.bosses or {}) do
+			local name = boss.trash and "trash" or boss.boss
+			if name and not seen[name] then
+				seen[name] = true
+				table.insert(names, name)
+			end
 		end
-		table.insert(names, W.ItemName(item.itemID))
 	end
 	return table.concat(names, ", ")
+end
+
+-- One item's line under its place: which boss drops it and how likely, or the standing that sells it.
+local function ItemSourceText(item)
+	if item.standing then
+		return "at " .. ns.Sources.StandingName(item.standing)
+	end
+	local bosses = {}
+	for _, boss in ipairs(item.bosses or {}) do
+		table.insert(bosses, ("%s %s"):format(boss.trash and "Trash" or boss.boss, ns.Sources.RateText(boss.rate)))
+	end
+	local text = table.concat(bosses, ", ")
+	if item.via then
+		text = ("%s, then upgrade it from %s"):format(text, W.ItemName(item.via))
+	end
+	return text
 end
 
 local function EntryTooltip(row, data)
@@ -132,6 +151,28 @@ local function UpdateRow(row, data)
 		return
 	end
 
+	-- Rows are reused: put the icon back where a place row has it.
+	row.icon:ClearAllPoints()
+	row.icon:SetPoint("LEFT", data.type == "placeItem" and 38 or 4, 0)
+	row.icon:SetSize(data.type == "placeItem" and 22 or 30, data.type == "placeItem" and 22 or 30)
+
+	if data.type == "placeItem" then
+		local item, owned = data.item, data.owned
+		local _, _, _, _, icon = W.ItemInfo(item.itemID)
+		row.icon:SetTexture(icon)
+		row.icon:SetDesaturated(data.dim and true or false)
+		row.title:SetText(W.ItemNameWithTag(item.itemID))
+		row.sub:SetText(GREY .. ItemSourceText(item) .. "|r")
+		if item.standing then
+			local reached = owned and owned >= item.standing
+			row.right:SetText(reached and (GREEN .. "can buy|r") or "")
+		else
+			row.right:SetText(item.chance and ("|cffffd100%s|r"):format(W.Percent(item.chance)) or "")
+		end
+		row.subRight:SetText("")
+		return
+	end
+
 	if data.type == "item" or data.type == "upgrade" then
 		local _, _, _, _, icon = W.ItemInfo(data.itemID)
 		row.icon:SetTexture(icon)
@@ -148,12 +189,11 @@ local function UpdateRow(row, data)
 	end
 
 	local entry, place = data.entry, data.entry.place
-	local _, _, _, _, icon = W.ItemInfo(entry.items[1].itemID)
-	row.icon:SetTexture(icon or KIND_ICON[place.kind])
+	row.icon:SetTexture(KIND_ICON[place.kind])
 	local dim = data.type == "later" or entry.saved
 	row.icon:SetDesaturated(dim and true or false)
 	row.title:SetText((data.rank and (WHITE .. data.rank .. ".|r ") or "") .. (dim and GREY or "") .. place.name)
-	row.sub:SetText(ItemNames(entry, 3))
+	row.sub:SetText(place.kind == "faction" and "" or ("Kill: " .. BossNames(entry)))
 
 	if place.kind == "faction" then
 		row.right:SetText(("%d item%s"):format(entry.count, entry.count == 1 and "" or "s"))
@@ -228,6 +268,10 @@ local function Section(rows, title, note, entries, kind, numbered)
 	table.insert(rows, { type = "header", text = title, note = note })
 	for index, entry in ipairs(entries) do
 		table.insert(rows, { type = kind, entry = entry, rank = numbered and index or nil })
+		local dim = kind == "later" or entry.saved
+		for _, item in ipairs(entry.items) do
+			table.insert(rows, { type = "placeItem", item = item, itemID = item.itemID, dim = dim, owned = entry.current })
+		end
 	end
 end
 

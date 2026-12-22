@@ -2,7 +2,7 @@
 ## Title: LootRoute
 ## Notes: Pick the items you want from AtlasLoot and get a ranked list of where to farm them.
 ## Author: Roberto Dias
-## Version: 0.3.1
+## Version: 0.4.0
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## OptionalDeps: AtlasLootClassic
 ## SavedVariables: LootRouteDB
@@ -15,6 +15,7 @@ Core\Scoring.lua
 Core\Sources.lua
 Core\Sets.lua
 Core\Specs.lua
+Core\Bis.lua
 Core\Tracker.lua
 Core\Debug.lua
 

@@ -42,13 +42,16 @@ local function Create()
 	end)
 
 	for index, key in ipairs(TAB_ORDER) do
-		local tab = W.TryCreate("Button", "LootRouteFrameTab" .. index, frame,
+		local tab, template = W.TryCreate("Button", "LootRouteFrameTab" .. index, frame,
 			{ "PanelTabButtonTemplate", "CharacterFrameTabButtonTemplate" })
 		tab:SetText(TAB_LABELS[key])
+		tab:SetID(index)
+		-- Tops lined up (the selected tab is taller). The new tab art sits side by side, the old art overlaps.
 		if index == 1 then
 			tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2)
 		else
-			tab:SetPoint("LEFT", UI.tabs[index - 1], "RIGHT", -16, 0)
+			local gap = template == "PanelTabButtonTemplate" and 3 or -16
+			tab:SetPoint("TOPLEFT", UI.tabs[index - 1], "TOPRIGHT", gap, 0)
 		end
 		tab:SetScript("OnClick", function()
 			PlaySound(SOUNDKIT and SOUNDKIT.IG_CHARACTER_INFO_TAB or 841)
