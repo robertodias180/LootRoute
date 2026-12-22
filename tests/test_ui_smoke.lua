@@ -111,7 +111,7 @@ _G.FauxScrollFrame_GetOffset = function(frame) return offsets[frame] or 0 end
 _G.FauxScrollFrame_SetOffset = function(frame, value) offsets[frame] = value end
 _G.FauxScrollFrame_OnVerticalScroll = function(_, _, _, update) update() end
 
--- Items: a Scholomance helm and a Molten Core helm (warrior can use both), a cloth robe (can't).
+-- Items: a Scholomance helm and an Onyxia helm (warrior can use both), a cloth robe (can't).
 local items = {
 	[1001] = { name = "Helm A", quality = 3, ilvl = 60, req = 55, loc = "INVTYPE_HEAD", class = 4, sub = 4 },
 	[1002] = { name = "Helm B", quality = 4, ilvl = 66, req = 60, loc = "INVTYPE_HEAD", class = 4, sub = 3 },
@@ -158,7 +158,7 @@ local storage = {
 		GetDifficultyUName = function() return nil end,
 		Scholomance = Content({ name = "Scholomance", InstanceID = 289, LevelRange = { 45, 58, 60 },
 			items = { { name = "Gandling", npcID = 1, [1] = { { 1, 1001 }, { 2, 1003 } } } } }, "Dungeons"),
-		MoltenCore = Content({ name = "Molten Core", InstanceID = 409, LevelRange = { 50, 60, 60 },
+		Onyxia = Content({ name = "Onyxia's Lair", InstanceID = 249, LevelRange = { 50, 60, 60 },
 			items = { { name = "Ragnaros", npcID = 2, [1] = { { 1, 1002 } } } } }, "40 Raids"),
 	},
 	AtlasLootClassic_Factions = {
@@ -245,7 +245,7 @@ end)
 
 T.test("ui: route shows the picked items", function()
 	ns:SetWanted(1001, true) -- Scholomance
-	ns:SetWanted(1002, true) -- Molten Core
+	ns:SetWanted(1002, true) -- Onyxia
 	ns:SetWanted(1004, true) -- Argent Dawn
 	ns:SetWanted(4242, true) -- no source
 	local route = ns:BuildRoute()

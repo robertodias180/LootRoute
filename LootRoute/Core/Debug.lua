@@ -79,6 +79,17 @@ function Debug.Lines()
 	Add("Sources: %s, %d items; dungeons %d, raids %d, factions %d; %d sets", Sources.state, Count(Sources.index),
 		kinds.dungeon or 0, kinds.raid or 0, kinds.faction or 0, #Sources.sets)
 
+	local open, closed = {}, {}
+	for _, place in pairs(Sources.places) do
+		if place.kind == "raid" then
+			table.insert(place.available and open or closed, tostring(place.name))
+		end
+	end
+	table.sort(open)
+	table.sort(closed)
+	Add("Raids open: %s", #open > 0 and table.concat(open, ", ") or "none")
+	Add("Raids not out: %s", #closed > 0 and table.concat(closed, ", ") or "none")
+
 	local bisSpecs = {}
 	for spec, info in pairs(ns.Bis.lists[classFile] or {}) do
 		table.insert(bisSpecs, ("%s (%s)"):format(spec, tostring(info.name)))

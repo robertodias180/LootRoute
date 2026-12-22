@@ -41,9 +41,9 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
   plays a sound and says so in chat and on screen. Pick the sound with the **Drop sound** button at the bottom of the
   window (or `/lr sound`): click a sound to hear it and choose it, or pick "No sound".
 - **Phase**: set the content phase your realm is on (setup page, or `/lr phase 1`). Raids, bosses and items from
-  later phases are hidden (AtlasLoot's phase numbers: 1 MC and dungeons, 2 Dire Maul and world bosses, 3 BWL, 4 ZG,
-  5 AQ and the T0.5 upgrade quests, 6 Naxx). Places with no phase in AtlasLoot (e.g. Forever's own dungeons) always
-  show.
+  raids not out on WoW: Forever are hidden. Phase 1 (December 2026) is every 5-player dungeon with all its bosses plus
+  The Barrow Deeps, Hyjal Summit and Onyxia's Lair; Molten Core and the other Classic raids, world bosses and the T0.5
+  upgrade quests aren't out. Phase 9 shows everything. The list is `Sources.PHASES` in `Core/Sources.lua`.
 
 Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr phase <n>`, `/lr sound`, `/lr debug` (what
 LootRoute sees, for bug reports).

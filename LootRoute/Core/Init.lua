@@ -227,7 +227,8 @@ SlashCmdList.LOOTROUTE = function(msg)
 		if tonumber(rest) then
 			ns.Sources:SetPhase(rest)
 		end
-		ns:Print(("showing content up to phase %d. Change it with /lr phase <1-6>."):format(ns.Sources.CurrentPhase()))
+		ns:Print(("phase %d: showing %s. Change it with /lr phase <n> (9 = everything)."):format(
+			ns.Sources.CurrentPhase(), ns.Sources.PhaseText()))
 	elseif cmd == "sound" then
 		ns.SoundPicker:Toggle()
 	elseif cmd == "debug" then
@@ -242,7 +243,7 @@ SlashCmdList.LOOTROUTE = function(msg)
 		print("   /lr add <item link> - add an item to your wishlist")
 		print("   /lr sources <item link> - print where an item comes from")
 		print("   /lr reload - re-read AtlasLoot's data")
-		print("   /lr phase <1-6> - the content phase your realm is on (later raids and items are hidden)")
+		print("   /lr phase <n> - 1 = WoW: Forever now (raids not out are hidden), 9 = everything")
 		print("   /lr sound - choose the sound played when a wishlist item drops")
 		print("   /lr debug - print what LootRoute sees (for bug reports)")
 	end

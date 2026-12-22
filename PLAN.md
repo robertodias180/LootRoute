@@ -44,7 +44,8 @@ of places to farm: places with more of your items (and better drop rates) come f
 10. With Prot picked, the Main Hand page starts with AtlasLoot's Paladin Tank list (Sageblade first, marked "BiS Prot",
     Blade of Necromancy among them). The setup page says "... and N BiS lists".
 11. Route: each place is followed by its items, one per line, with boss and chance. Route/Wishlist tabs sit level.
-12. Phase 1: no BWL/ZG/AQ/Naxx items in the wizard, no T0.5 pieces; `/lr phase 3` brings BWL back.
+12. Phase 1: no MC/BWL/ZG/AQ/Naxx or world boss items in the wizard, no T0.5 pieces; Barrow Deeps, Hyjal and Onyxia
+    items do show (`/lr debug` lists raids open / not out); `/lr phase 9` shows everything.
 13. Drop sound: the button at the bottom left opens the list; clicking a sound plays it. Looting a wishlist item plays it.
 
 ## Open risks
@@ -60,5 +61,5 @@ of places to farm: places with more of your items (and better drop rates) come f
 - Spec matching reads "Equip:" tooltip lines in English; other client languages only get the base stats.
 - Set classes/tiers are a table of Classic set IDs (Sets.lua). If Forever changed the T0.5 upgrade or added new
   class sets, those show as e.g. "T7 set" without a class until added to the table.
-- Phases use AtlasLoot's Classic phase numbers. If Forever's phase plan differs (e.g. Dire Maul in phase 1), places
-  may be hidden or shown wrongly; T0.5 upgrade quests are assumed to arrive in phase 5 as in Classic.
+- Forever's phases are LootRoute's own list (Sources.PHASES), updated by hand as Blizzard opens raids. Raids are
+  matched by name; if AtlasLoot spells a new raid differently it stays hidden (`/lr debug` shows which are open).

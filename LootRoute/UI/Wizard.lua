@@ -451,15 +451,18 @@ local function CreateSetupPanel(parent)
 	phaseBox:SetPoint("LEFT", phaseLabel, "RIGHT", 10, 0)
 	local phaseHint = W.Text(panel, "GameFontDisableSmall")
 	phaseHint:SetPoint("TOPLEFT", phaseLabel, "BOTTOMLEFT", 0, -8)
-	phaseHint:SetText("Later raids, bosses and items are hidden. 1 MC and dungeons, 2 Dire Maul and world bosses, "
-		.. "3 BWL, 4 ZG, 5 AQ and T0.5, 6 Naxx")
+	phaseHint:SetWidth(330)
+	phaseHint:SetJustifyH("LEFT")
+	phaseHint:SetWordWrap(true)
 	phaseBox:SetScript("OnTextChanged", function(self, userInput)
 		local value = tonumber(self:GetText())
 		if userInput and value and value >= 1 then
 			ns.Sources:SetPhase(value)
+			phaseHint:SetText(("Shows %s. 9 shows everything."):format(ns.Sources.PhaseText()))
 		end
 	end)
 	setup.phaseBox = phaseBox
+	setup.phaseHint = phaseHint
 
 	setup.hideObtained = W.Check(panel, "Hide items I already have", nil,
 		function(checked) settings.hideObtained = checked end)
@@ -484,6 +487,7 @@ local function CreateSetupPanel(parent)
 		self.hideOtherClassSets:SetChecked(settings.hideOtherClassSets)
 		self.levelBox:SetText(tostring(MaxLevel()))
 		self.phaseBox:SetText(tostring(ns.Sources.CurrentPhase()))
+		self.phaseHint:SetText(("Shows %s. 9 shows everything."):format(ns.Sources.PhaseText()))
 		local state = ns.Sources.state
 		if state == "ready" then
 			self.status:SetText("|cff40ff40AtlasLoot " .. ns.Sources:StateText() .. "|r")

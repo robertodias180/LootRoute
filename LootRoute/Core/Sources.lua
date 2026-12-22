@@ -260,17 +260,49 @@ local function DropRate(AL, npcID, itemID)
 	return best
 end
 
--- The content phase LootRoute shows (Classic phase numbers as AtlasLoot uses them: 1 = Molten Core and dungeons,
--- 2 = Dire Maul and world bosses, 3 = BWL, 4 = ZG, 5 = AQ, 6 = Naxxramas). AtlasLoot itself treats every phase as out.
+-- WoW: Forever's content by phase (Blizzard calls them seasons; it numbers nothing, unlike Classic). Every
+-- 5-player dungeon is open from launch with all its bosses (Dire Maul, UBRS, Scholomance and Stratholme too), so only
+-- raids are listed. Raid names are matched against AtlasLoot's name and key, lower case without spaces or quotes.
+-- World bosses (Azuregos, Kazzak...) haven't been confirmed, so they stay hidden until "show everything".
+Sources.PHASES = {
+	{ label = "the 3 raids of December 2026", raids = { "barrowdeeps", "hyjal", "onyxia" } },
+}
+Sources.ALL_PHASES = 9 -- "show everything": raids not announced yet, world bosses, tier 0.5 upgrades
+
+-- The phase LootRoute shows (see Sources.PHASES). AtlasLoot's own phases are Classic's, so they aren't used.
 function Sources.CurrentPhase()
-	return ns.db and tonumber(ns.db.phase) or 99
+	return ns.db and tonumber(ns.db.phase) or Sources.ALL_PHASES
 end
 
---- Marks places from later phases as not available. Called after reading and when the phase setting changes.
+local function Squash(text)
+	return (tostring(text or ""):lower():gsub("[^%a]", ""))
+end
+
+--- Is a place open in this phase? Dungeons and factions always are; raids only once listed in Sources.PHASES.
+function Sources.PlaceOpen(place, phase)
+	phase = phase or Sources.CurrentPhase()
+	if place.kind ~= "raid" or phase > #Sources.PHASES then
+		return true
+	end
+	if place.worldBoss then
+		return false
+	end
+	local text = Squash(place.name) .. " " .. Squash(place.contentKey)
+	for index = 1, math.min(phase, #Sources.PHASES) do
+		for _, raid in ipairs(Sources.PHASES[index].raids) do
+			if text:find(raid, 1, true) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+--- Marks places not out yet as not available. Called after reading and when the phase setting changes.
 function Sources:ApplyPhase()
 	local current = Sources.CurrentPhase()
 	for _, place in pairs(self.places) do
-		place.available = (place.phase or 0) <= current
+		place.available = Sources.PlaceOpen(place, current)
 	end
 end
 
@@ -279,30 +311,24 @@ function Sources:SetPhase(phase)
 	if not ns.db or not tonumber(phase) then
 		return
 	end
-	ns.db.phase = math.floor(tonumber(phase))
+	ns.db.phase = math.max(math.floor(tonumber(phase)), 1)
 	self:ApplyPhase()
 	ns:Fire("WISHLIST_CHANGED")
 end
 
---- The phase AtlasLoot gives an item (0 if none).
-function Sources:ItemPhase(itemID)
-	local AL = _G.AtlasLoot
-	local phases = type(AL) == "table" and AL.Data and AL.Data.ContentPhase
-	if not phases or type(phases.GetForItemID) ~= "function" then
-		return 0
+--- What a phase number shows, for the setup page and /lr phase.
+function Sources.PhaseText(phase)
+	phase = phase or Sources.CurrentPhase()
+	if phase > #Sources.PHASES then
+		return "everything, even content not out yet"
 	end
-	local ok, phase = pcall(phases.GetForItemID, phases, itemID)
-	return ok and tonumber(phase) or 0
+	return "every dungeon and " .. Sources.PHASES[phase].label
 end
 
---- Is an item out in the current phase? (Its own phase, and for set upgrades the upgrade's.)
+--- Is an item out in the current phase? (Only set upgrades are gated here; drops go by their place.)
 function Sources:ItemAvailable(itemID)
-	local current = Sources.CurrentPhase()
-	if self:ItemPhase(itemID) > current then
-		return false
-	end
 	local upgradePhase = ns.Sets and ns.Sets.upgradeOf[itemID] and ns.Sets:UpgradePhase(itemID)
-	return not upgradePhase or upgradePhase <= current
+	return not upgradePhase or upgradePhase <= Sources.CurrentPhase()
 end
 
 ---------------------------------------------------------------------------
@@ -384,34 +410,12 @@ function Sources:WalkContent(AL, data, module, contentKey, content)
 		factionID = content.FactionID,
 		levelMin = levels[1],
 		levelMax = levels[3],
-		phase = tonumber(content.ContentPhase),
 	}
 	self.places[place.key] = place
-
-	-- Bosses added in a later phase than their instance get a place of their own, so they can be hidden.
-	local laterPlaces = {}
-	local function PlaceForBoss(boss)
-		local bossPhase = tonumber(boss.ContentPhase)
-		if not bossPhase or bossPhase <= (place.phase or 0) then
-			return place
-		end
-		if not laterPlaces[bossPhase] then
-			local later = {}
-			for k, v in pairs(place) do
-				later[k] = v
-			end
-			later.key = place.key .. ":p" .. bossPhase
-			later.phase = bossPhase
-			self.places[later.key] = later
-			laterPlaces[bossPhase] = later
-		end
-		return laterPlaces[bossPhase]
-	end
 
 	for bossIndex, boss in ipairs(content.items) do
 		if type(boss) == "table" then
 			local bossName = boss.name or SafeCall(content.GetNameForItemTable, content, bossIndex, true) or "?"
-			local bossPlace = PlaceForBoss(boss)
 			ForEachLootTable(AL, data, module, contentKey, bossIndex, boss, function(rows, tableType)
 				if tableType == "Set" then
 					return -- set pages list set IDs; their pieces are on the bosses already
@@ -424,12 +428,12 @@ function Sources:WalkContent(AL, data, module, contentKey, content)
 							if kind == "faction" then
 								-- Rows without a standing marker (e.g. Darkmoon Faire tickets) aren't reputation rewards.
 								if standing then
-									self:AddSource(itemID, { kind = "rep", place = bossPlace, boss = bossName, standing = standing })
+									self:AddSource(itemID, { kind = "rep", place = place, boss = bossName, standing = standing })
 								end
 							else
 								self:AddSource(itemID, {
 									kind = "drop",
-									place = bossPlace,
+									place = place,
 									boss = bossName,
 									trash = boss.ExtraList and true or nil,
 									rate = DropRate(AL, boss.npcID, itemID),

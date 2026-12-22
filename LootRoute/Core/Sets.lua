@@ -36,8 +36,9 @@ end
 
 -- Tier 0.5 pieces come from an upgrade quest that takes the tier 0 piece of the same slot.
 Sets.UPGRADES_FROM = { ["T0.5"] = "T0" }
--- The phase the upgrade quests come out (Classic: the tier 0.5 quests arrived with phase 5).
-Sets.UPGRADE_PHASE = { ["T0.5"] = 5 }
+-- The phase the upgrade quests come out. WoW: Forever hasn't announced the tier 0.5 quests, so only phase 9
+-- ("show everything", Sources.ALL_PHASES) shows them.
+Sets.UPGRADE_PHASE = { ["T0.5"] = 9 }
 
 Sets.byItem = {}     -- [itemID] = { setID, name, tier, classFile }
 Sets.upgradeOf = {}  -- [T0.5 itemID] = T0 itemID

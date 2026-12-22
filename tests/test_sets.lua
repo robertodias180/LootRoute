@@ -7,7 +7,7 @@ local Sets = ns.Sets
 local SLOTS = { [10] = "head", [11] = "chest", [20] = "head", [21] = "chest", [30] = "head" }
 local function Build()
 	ns.db = ns.db or {}
-	ns.db.phase = 6 -- the upgrade quests are out
+	ns.db.phase = 9 -- show everything: the upgrade quests too
 	Sets:Build({
 		{ setID = 188, name = "Lightforge Armor", page = "Dungeon Set 1", items = { 10, 11 } },
 		{ setID = 516, name = "Soulforge Armor", page = "Dungeon Set 2", items = { 21, 20 } },
@@ -76,13 +76,13 @@ T.test("route: only the set's own class can upgrade T0 into T0.5", function()
 	T.eq(#ns.Sources:GetRouteSources(11, "WARRIOR"), 1)
 end)
 
-T.test("route: before phase 5 there are no T0.5 upgrade quests, so T0.5 pieces have no source", function()
+T.test("route: Forever has no T0.5 upgrade quests yet, so T0.5 pieces have no source", function()
 	Build()
 	ns.db.phase = 1
 	T.eq(#ns.Sources:GetRouteSources(21, "PALADIN"), 0)
 	T.eq(ns.Sources:ItemAvailable(21), false)
 	T.eq(ns.Sources:ItemAvailable(11), true)
-	ns.db.phase = 5
+	ns.db.phase = 9
 	T.eq(#ns.Sources:GetRouteSources(21, "PALADIN"), 1)
 	T.eq(ns.Sources:ItemAvailable(21), true)
 end)

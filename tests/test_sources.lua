@@ -31,6 +31,14 @@ local function MakeAtlasLoot()
 				{ name = "Garr", npcID = { 12057, 99999 }, [NORMAL] = { { 1, 18564 } } },
 			},
 		}, "40 Raids"),
+		Onyxia = Content({
+			name = "Onyxia's Lair", InstanceID = 249, LevelRange = { 50, 60, 60 },
+			items = { { name = "Onyxia", npcID = 10184, [NORMAL] = { { 1, 17078 } } } },
+		}, "40 Raids"),
+		BarrowDeeps = Content({
+			name = "The Barrow Deeps", InstanceID = 9001, LevelRange = { 60, 60, 60 },
+			items = { { name = "Umbrinoth", [NORMAL] = { { 1, 9002 } } } },
+		}, "10 Raids"),
 		WorldBosses = Content({
 			name = "World Bosses", ContentPhase = 2,
 			items = { { name = "Azuregos", npcID = 6109, [NORMAL] = { { 1, 19132 } } } },
@@ -137,28 +145,30 @@ T.test("trash is flagged, set pages and IgnoreAsSource content are skipped", fun
 	T.eq(#Sources:Get(11733), 0) -- IgnoreAsSource
 end)
 
-T.test("raids and world bosses are classified; phases not out yet are unavailable", function()
+T.test("raids and world bosses are classified; raids not out on WoW: Forever are unavailable", function()
 	local garr = Sources:Get(18564)[1]
 	T.eq(garr.place.kind, "raid")
 	T.eq(garr.rate, 15) -- best of the two npcs
+	T.eq(garr.place.available, false) -- Molten Core isn't out
 	local azuregos = Sources:Get(19132)[1]
 	T.eq(azuregos.place.kind, "raid")
 	T.eq(azuregos.place.worldBoss, true)
-	T.eq(azuregos.place.available, false)
+	T.eq(azuregos.place.available, false) -- world bosses aren't confirmed
+	T.eq(Sources:Get(17078)[1].place.available, true) -- Onyxia's Lair
+	T.eq(Sources:Get(9002)[1].place.available, true) -- The Barrow Deeps
 end)
 
-T.test("a boss from a later phase than its instance is hidden until that phase", function()
+T.test("phase 1 opens every dungeon boss; phase 9 shows everything", function()
 	local kirtonos = Sources:Get(13955)[1]
-	local gandling = Sources:Get(13937)[1]
 	T.eq(kirtonos.place.name, "Scholomance")
-	T.eq(kirtonos.place.phase, 5)
-	T.eq(kirtonos.place.available, false)
-	T.eq(gandling.place.available, true)
-	Sources:SetPhase(5)
-	T.eq(kirtonos.place.available, true)
-	T.eq(Sources:Get(19132)[1].place.available, true) -- Azuregos, phase 2
+	T.eq(kirtonos.place.available, true) -- AtlasLoot's Classic phase 5 doesn't apply
+	T.eq(Sources:ItemAvailable(13955), true)
+	Sources:SetPhase(9)
+	T.eq(Sources:Get(18564)[1].place.available, true)
+	T.eq(Sources:Get(19132)[1].place.available, true)
 	Sources:SetPhase(1)
-	T.eq(kirtonos.place.available, false)
+	T.eq(Sources:Get(18564)[1].place.available, false)
+	T.eq(Sources.PhaseText(1):find("Barrow", 1, true) ~= nil or Sources.PhaseText(1):find("raids", 1, true) ~= nil, true)
 end)
 
 T.test("reputation items get the lowest standing that sells them", function()
