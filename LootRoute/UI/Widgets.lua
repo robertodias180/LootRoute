@@ -196,7 +196,7 @@ local requested = {}
 
 --- name (coloured by quality), quality, itemLevel, requiredLevel, icon. name is nil while the client loads it.
 function W.ItemInfo(itemID)
-	local name, _, quality, itemLevel, minLevel, _, _, _, _, icon = GetItemInfo(itemID)
+	local name, _, quality, itemLevel, minLevel, _, _, _, _, icon = ns.GetItemInfo(itemID)
 	if not name then
 		if not requested[itemID] then
 			requested[itemID] = true
@@ -204,7 +204,7 @@ function W.ItemInfo(itemID)
 				C_Item.RequestLoadItemDataByID(itemID)
 			end
 		end
-		local _, _, _, _, instantIcon = C_Item.GetItemInfoInstant(itemID)
+		local _, _, _, _, instantIcon = ns.GetItemInfoInstant(itemID)
 		return nil, nil, nil, nil, instantIcon
 	end
 	local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]

@@ -172,7 +172,7 @@ local function CreateRow(parent)
 
 	row:SetScript("OnClick", function(self)
 		if IsModifiedClick("CHATLINK") then
-			local _, link = GetItemInfo(self.itemID)
+			local _, link = ns.GetItemInfo(self.itemID)
 			if link then
 				ChatEdit_InsertLink(link)
 			end
@@ -222,7 +222,11 @@ local function RefreshList()
 		text = text .. (" |cff808080Loading %d items...|r"):format(loading)
 	end
 	if #shown == 0 and loading == 0 then
-		text = "Nothing fits this slot with your filters. Click Next to skip it."
+		if ns.Sources.state ~= "ready" then
+			text = "|cffff4040" .. ns.Sources:StateText() .. "|r Type /lr debug and send me the result."
+		else
+			text = "Nothing fits this slot with your filters. Click Next to skip it."
+		end
 	end
 	countText:SetText(text)
 end

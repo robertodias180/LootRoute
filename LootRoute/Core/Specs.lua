@@ -194,7 +194,7 @@ function Specs.ItemStats(itemID)
 	if cache[itemID] then
 		return cache[itemID]
 	end
-	local _, link = GetItemInfo(itemID)
+	local _, link = ns.GetItemInfo(itemID)
 	if not link then
 		return nil
 	end

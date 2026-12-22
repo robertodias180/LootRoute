@@ -88,10 +88,7 @@ end
 
 --- Instant (no server round trip) info: the slot group, and whether the player's class can use it.
 function Slots.Classify(itemID, classFile)
-	if not C_Item or not C_Item.GetItemInfoInstant then
-		return nil
-	end
-	local id, _, _, equipLoc, icon, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+	local id, _, _, equipLoc, icon, classID, subclassID = ns.GetItemInfoInstant(itemID)
 	if not id then
 		return nil
 	end

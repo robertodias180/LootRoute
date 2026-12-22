@@ -102,7 +102,43 @@ local function PlayerFaction()
 	return type(faction) == "string" and faction:lower() or nil
 end
 
--- The modules (addon folders) AtlasLoot keeps loot in.
+-- Addon list helpers (C_AddOns on new clients, globals on old ones).
+local function AddOnAPI(name)
+	return (C_AddOns and C_AddOns[name]) or _G[name]
+end
+
+local function AddOnNames()
+	local names = {}
+	local getNum, getInfo = AddOnAPI("GetNumAddOns"), AddOnAPI("GetAddOnInfo")
+	if not getNum or not getInfo then
+		return names
+	end
+	for i = 1, SafeCall(getNum) or 0 do
+		local name = SafeCall(getInfo, i)
+		if type(name) == "string" then
+			table.insert(names, name)
+		end
+	end
+	return names
+end
+Sources.AddOnNames = AddOnNames
+
+-- AtlasLoot addons that hold loot tables (not the core, options or tooltip addons).
+local NOT_LOOT = { "Options", "ToolTip", "Tooltip", "Maps", "Crafting", "PvP" }
+function Sources.IsLootAddOn(name)
+	if type(name) ~= "string" or not name:find("^AtlasLoot") or not name:find("_") then
+		return false
+	end
+	for _, word in ipairs(NOT_LOOT) do
+		if name:find(word, 1, true) then
+			return false
+		end
+	end
+	return true
+end
+
+-- The modules (addon folders) AtlasLoot keeps loot in: AtlasLoot's own list, every AtlasLoot loot addon in the
+-- addon list, and whatever is already in AtlasLoot's item database.
 function Sources.ModuleNames(AL)
 	local names, seen = {}, {}
 	local function Add(name)
@@ -120,12 +156,48 @@ function Sources.ModuleNames(AL)
 			Add(entry.addonName)
 		end
 	end
+	for _, name in ipairs(AddOnNames()) do
+		if Sources.IsLootAddOn(name) then
+			Add(name)
+		end
+	end
+	local storage = AL.ItemDB and rawget(AL.ItemDB, "Storage")
+	if type(storage) == "table" then
+		for name in pairs(storage) do
+			Add(name)
+		end
+	end
 	if #names == 0 then
 		for _, name in ipairs(FALLBACK_MODULES) do
 			Add(name)
 		end
 	end
 	return names
+end
+
+-- Loads a module: through AtlasLoot's loader, or straight from the addon list if the loader didn't.
+function Sources.LoadModule(AL, module)
+	if AL.Loader and type(AL.Loader.LoadModule) == "function" then
+		pcall(AL.Loader.LoadModule, AL.Loader, module)
+	end
+	local isLoaded, load = AddOnAPI("IsAddOnLoaded"), AddOnAPI("LoadAddOn")
+	if isLoaded and load and not SafeCall(isLoaded, module) then
+		pcall(load, module)
+	end
+end
+
+-- Modules whose tables are not places you farm (they are still read for item sets).
+local NOT_PLACES = { "Crafting", "PvP", "Collections", "BiS", "BestInSlot" }
+local function IsPlaceModule(module)
+	if module:find("DungeonsAndRaids", 1, true) then
+		return true
+	end
+	for _, word in ipairs(NOT_PLACES) do
+		if module:find(word, 1, true) then
+			return false
+		end
+	end
+	return not module:find("Factions", 1, true)
 end
 
 -- What kind of place a content table is. nil means "not a source we route to" (crafting, PvP, collections...).
@@ -136,8 +208,7 @@ function Sources.ClassifyContent(AL, module, key, content)
 	if content.FactionID then
 		return "faction"
 	end
-	local isDungeonModule = module:find("DungeonsAndRaids", 1, true) ~= nil
-	if not isDungeonModule and not content.InstanceID then
+	if not IsPlaceModule(module) and not content.InstanceID then
 		return nil
 	end
 	local typeName = SafeCall(content.GetContentType, content)
@@ -417,15 +488,12 @@ function Sources:Build(callback)
 		self.waitingForCombat = true
 		return
 	end
-	local modules = Sources.ModuleNames(AL)
-	if AL.Loader and type(AL.Loader.LoadModule) == "function" then
-		for _, module in ipairs(modules) do
-			pcall(AL.Loader.LoadModule, AL.Loader, module)
-		end
+	for _, module in ipairs(Sources.ModuleNames(AL)) do
+		Sources.LoadModule(AL, module)
 	end
 	-- Modules finish loading within the frame; read them on the next one.
 	C_Timer.After(0, function()
-		local found = self:Walk(AL, modules)
+		local found = self:Walk(AL, Sources.ModuleNames(AL))
 		Finish(found and "ready" or "nodata")
 		if not found then
 			self.state = "idle" -- let a later call try again (e.g. after enabling the module)

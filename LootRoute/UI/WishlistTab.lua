@@ -47,7 +47,7 @@ local function CreateRow(parent)
 	row:SetScript("OnLeave", GameTooltip_Hide)
 	row:SetScript("OnClick", function(self)
 		if IsModifiedClick("CHATLINK") then
-			local _, link = GetItemInfo(self.itemID)
+			local _, link = ns.GetItemInfo(self.itemID)
 			if link then
 				ChatEdit_InsertLink(link)
 			end
@@ -74,7 +74,7 @@ end
 local function AddFromBox()
 	local text = addBox:GetText()
 	local itemID = ns.ParseItemID(text)
-	if itemID and C_Item.GetItemInfoInstant(itemID) then
+	if itemID and ns.GetItemInfoInstant(itemID) then
 		ns:SetWanted(itemID, true)
 		addBox:SetText("")
 	else

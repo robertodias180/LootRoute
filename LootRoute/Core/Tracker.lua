@@ -44,7 +44,7 @@ function Tracker:CheckAll()
 	end
 	if #newly > 0 then
 		for _, itemID in ipairs(newly) do
-			local link = select(2, GetItemInfo(itemID)) or ("item " .. itemID)
+			local link = select(2, ns.GetItemInfo(itemID)) or ("item " .. itemID)
 			ns:Print("got " .. link .. "! Ticked off your wishlist.")
 		end
 		ns:Fire("WISHLIST_CHANGED")

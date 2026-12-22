@@ -18,7 +18,7 @@ files["LootRoute/**"] = {
 	},
 	read_globals = {
 		-- WoW API and FrameXML used by the addon
-		"C_AddOns", "C_Item", "C_TooltipInfo", "WorldFrame", "GetItemStats", "C_Reputation", "C_Timer", "CreateFrame", "Enum", "FauxScrollFrame_GetOffset",
+		"C_AddOns", "C_Item", "C_TooltipInfo", "WorldFrame", "GetBuildInfo", "GetItemStats", "C_Reputation", "C_Timer", "CreateFrame", "Enum", "FauxScrollFrame_GetOffset",
 		"FauxScrollFrame_OnVerticalScroll", "FauxScrollFrame_SetOffset", "FauxScrollFrame_Update", "GameTooltip",
 		"GameTooltip_Hide", "GetFactionInfoByID", "GetInstanceInfo", "GetItemCount", "GetItemInfo",
 		"GetNumSavedInstances", "GetRealZoneText", "GetSavedInstanceInfo", "ChatEdit_InsertLink",

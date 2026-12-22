@@ -163,3 +163,47 @@ T.test("collects tier sets from Collections for 'Add a set'", function()
 	T.eq(#Sources.sets, 2)
 	T.eq(Sources.sets[1].items[1], 16795) -- sorted by name: "Set 201" before "Set 209"
 end)
+
+T.test("finds and loads modules from the addon list when AtlasLoot's loader knows none", function()
+	local AL = MakeAtlasLoot()
+	local storage = {}
+	local realGet = AL.ItemDB.Get
+	-- Forever-like: the loader lists nothing and its LoadModule does nothing.
+	AL.Loader = { GetLootModuleList = function() return { module = {}, custom = {} } end, LoadModule = function() end }
+	local loaded = {}
+	AL.ItemDB.Get = function(self, module)
+		return loaded[module] and storage[module] or nil
+	end
+	-- Fill storage through the real fake once, by loading everything there.
+	local full = MakeAtlasLoot()
+	for _, name in ipairs({ "AtlasLootClassic_DungeonsAndRaids", "AtlasLootClassic_Factions" }) do
+		full.Loader.LoadModule(nil, name)
+		storage[name] = full.ItemDB.Get(nil, name)
+	end
+	AL.ItemDB.GetItemTable = full.ItemDB.GetItemTable
+	local addons = { "AtlasLootClassic", "AtlasLootClassic_DungeonsAndRaids", "AtlasLootClassic_Factions",
+		"AtlasLootClassic_Options", "SomethingElse" }
+	_G.C_AddOns = {
+		GetNumAddOns = function() return #addons end,
+		GetAddOnInfo = function(i) return addons[i] end,
+		IsAddOnLoaded = function(name) return loaded[name] == true end,
+		LoadAddOn = function(name) loaded[name] = true end,
+	}
+	_G.AtlasLoot = AL
+	T.eq(Build(), "ready")
+	T.eq(loaded.AtlasLootClassic_DungeonsAndRaids, true)
+	T.eq(loaded.AtlasLootClassic_Options, nil)
+	T.eq(Sources:Get(13937)[1].place.name, "Scholomance")
+	T.eq(Sources:Get(13810)[1].kind, "rep")
+	_G.C_AddOns = nil
+	AL.ItemDB.Get = realGet
+end)
+
+T.test("IsLootAddOn skips AtlasLoot's core and helper addons", function()
+	T.eq(Sources.IsLootAddOn("AtlasLootClassic"), false)
+	T.eq(Sources.IsLootAddOn("AtlasLootClassic_BiS_ToolTip"), false)
+	T.eq(Sources.IsLootAddOn("AtlasLootClassic_Options"), false)
+	T.eq(Sources.IsLootAddOn("AtlasLootClassic_DungeonsAndRaids"), true)
+	T.eq(Sources.IsLootAddOn("AtlasLootClassic_BiS"), true)
+	T.eq(Sources.IsLootAddOn("Questie"), false)
+end)

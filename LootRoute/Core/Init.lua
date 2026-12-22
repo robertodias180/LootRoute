@@ -2,8 +2,26 @@ local addonName, ns = ...
 
 ns.name = addonName
 ns.title = "LootRoute"
+ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata or function() end)(addonName, "Version")
 ns.COLOR = "|cff66ccff"
 ns.L = setmetatable({}, { __index = function(_, key) return key end })
+
+-- Item API that works on old and new clients (the global versions were moved into C_Item over time).
+function ns.GetItemInfo(item)
+	local func = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
+	if not func then
+		return nil
+	end
+	return func(item)
+end
+
+function ns.GetItemInfoInstant(item)
+	local func = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
+	if not func then
+		return nil
+	end
+	return func(item)
+end
 
 -- Per-character data. Every field must have a default here so code never has to nil-check.
 local CHAR_DEFAULTS = {
@@ -203,6 +221,8 @@ SlashCmdList.LOOTROUTE = function(msg)
 		end
 	elseif cmd == "sources" then
 		ShowSources(rest)
+	elseif cmd == "debug" then
+		ns.Debug.Print()
 	elseif cmd == "reload" then
 		ns.Sources:Reset()
 		ns.Sources:Build(function() ns:Print(ns.Sources:StateText()) end)
@@ -213,6 +233,7 @@ SlashCmdList.LOOTROUTE = function(msg)
 		print("   /lr add <item link> - add an item to your wishlist")
 		print("   /lr sources <item link> - print where an item comes from")
 		print("   /lr reload - re-read AtlasLoot's data")
+		print("   /lr debug - print what LootRoute sees (for bug reports)")
 	end
 end
 
