@@ -40,12 +40,19 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
 - **Drop sound**: when a wishlist item drops (your loot window or a group roll) or lands in your bags, LootRoute
   plays a sound and says so in chat and on screen. Pick the sound with the **Drop sound** button at the bottom of the
   window (or `/lr sound`): click a sound to hear it and choose it, or pick "No sound".
+- **Tries**: every kill of a boss that drops an item on your list counts a try for it (seen when the boss dies near
+  you, or when your group wins the encounter; wipes and trash don't count). The count shows on the route, the
+  wishlist and the item tooltip, and "got X after 7 tries!" when it drops. `/lr tries` lists them;
+  `/lr tries <item link> <n>` sets one by hand (e.g. for kills before 0.6.0).
+- **Minimap button** (optional, off by default): tick *Minimap button* at the bottom of the window, or `/lr minimap`.
+  Left-click opens LootRoute, right-click the item wizard, drag to move. LootRoute is in the addons button by the
+  minimap either way.
 - **Phase**: set the content phase your realm is on (setup page, or `/lr phase 1`). Raids, bosses and items from
   raids not out on WoW: Forever are hidden. Phase 1 (December 2026) is every 5-player dungeon with all its bosses plus
   The Barrow Deeps, Hyjal Summit and Onyxia's Lair; Molten Core and the other Classic raids, world bosses and the T0.5
   upgrade quests aren't out. Phase 9 shows everything. The list is `Sources.PHASES` in `Core/Sources.lua`.
 
-Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr phase <n>`, `/lr sound`, `/lr debug` (what
+Commands: `/lr wizard`, `/lr add <item link>`, `/lr sources <item link>`, `/lr reload`, `/lr phase <n>`, `/lr sound`, `/lr tries`, `/lr minimap`, `/lr debug` (what
 LootRoute sees, for bug reports).
 
 ## How the ranking works

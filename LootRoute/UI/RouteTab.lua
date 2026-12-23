@@ -43,6 +43,10 @@ local function ItemSourceText(item)
 	if item.via then
 		text = ("%s, then upgrade it from %s"):format(text, W.ItemName(item.via))
 	end
+	local tries = ns.Tries.Text(item.itemID)
+	if tries ~= "" then
+		text = ("%s  |cffffd100%s|r"):format(text, tries)
+	end
 	return text
 end
 

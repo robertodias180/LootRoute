@@ -4,6 +4,7 @@ ns.name = addonName
 ns.title = "LootRoute"
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata or function() end)(addonName, "Version")
 ns.COLOR = "|cff66ccff"
+ns.ICON = "Interface\\AddOns\\LootRoute\\Media\\Icon"
 ns.L = setmetatable({}, { __index = function(_, key) return key end })
 
 -- Item API that works on old and new clients (the global versions were moved into C_Item over time).
@@ -28,6 +29,7 @@ local CHAR_DEFAULTS = {
 	wishlist = {},  -- [itemID] = time added
 	obtained = {},  -- [itemID] = time first seen in bags, bank or equipped
 	runs = {},      -- [instanceID] = number of times entered
+	tries = {},     -- [itemID] = kills of a boss that drops it (Tries.lua)
 	settings = {
 		dungeons = true,
 		raids = true,
@@ -43,6 +45,7 @@ local GLOBAL_DEFAULTS = {
 	frame = {}, -- saved window position
 	phase = 1, -- content phase the realm is on: later raids, bosses and items are hidden
 	dropSound = "RAID_WARNING", -- sound when a wishlist item drops (Alerts.SOUNDS)
+	minimap = { show = false, angle = 200 }, -- the optional minimap button (off: the addons button has LootRoute)
 }
 
 local function ApplyDefaults(target, defaults)
@@ -229,6 +232,11 @@ SlashCmdList.LOOTROUTE = function(msg)
 		end
 		ns:Print(("phase %d: showing %s. Change it with /lr phase <n> (9 = everything)."):format(
 			ns.Sources.CurrentPhase(), ns.Sources.PhaseText()))
+	elseif cmd == "tries" then
+		ns.Tries.Command(rest)
+	elseif cmd == "minimap" then
+		ns.MinimapButton:SetEnabled(not ns.MinimapButton:IsEnabled())
+		ns:Print(ns.MinimapButton:IsEnabled() and "minimap button shown." or "minimap button hidden.")
 	elseif cmd == "sound" then
 		ns.SoundPicker:Toggle()
 	elseif cmd == "debug" then
@@ -245,6 +253,8 @@ SlashCmdList.LOOTROUTE = function(msg)
 		print("   /lr reload - re-read AtlasLoot's data")
 		print("   /lr phase <n> - 1 = WoW: Forever now (raids not out are hidden), 9 = everything")
 		print("   /lr sound - choose the sound played when a wishlist item drops")
+		print("   /lr tries [item link] [n] - list your tries per item, or set one by hand")
+		print("   /lr minimap - show or hide the minimap button")
 		print("   /lr debug - print what LootRoute sees (for bug reports)")
 	end
 end

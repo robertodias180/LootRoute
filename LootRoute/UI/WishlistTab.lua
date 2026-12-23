@@ -63,7 +63,8 @@ local function UpdateRow(row, itemID)
 	row.name:SetText(W.ItemNameWithTag(itemID, name))
 	local obtained = ns:IsObtained(itemID)
 	row.icon:SetDesaturated(obtained)
-	row.source:SetText(W.BestSourceText(itemID))
+	local tries = ns.Tries.Text(itemID)
+	row.source:SetText(W.BestSourceText(itemID) .. (tries ~= "" and ("  |cffffd100%s|r"):format(tries) or ""))
 	if obtained then
 		row.status:SetText("|cff40ff40Got it|r")
 	else

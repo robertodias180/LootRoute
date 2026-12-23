@@ -32,6 +32,12 @@ function Tracker:CheckItem(itemID)
 	return false
 end
 
+-- " after 7 tries" once you've counted some.
+function Tracker.AfterTries(itemID)
+	local tries = ns.Tries and ns.Tries.Text(itemID) or ""
+	return tries ~= "" and (" after " .. tries) or ""
+end
+
 function Tracker:CheckAll()
 	if not ns.char then
 		return
@@ -40,7 +46,7 @@ function Tracker:CheckAll()
 	for itemID in pairs(ns.char.wishlist) do
 		-- Alert first (it skips items already obtained), unless the drop alerted a moment ago.
 		local alerted = not ns.char.obtained[itemID] and Has(itemID) and ns.Alerts
-			and ns.Alerts:Check(itemID, "is yours. Ticked off your wishlist")
+			and ns.Alerts:Check(itemID, "is yours" .. Tracker.AfterTries(itemID) .. ". Ticked off your wishlist")
 		if self:CheckItem(itemID) then
 			table.insert(newly, { itemID = itemID, alerted = alerted })
 		end
@@ -49,7 +55,7 @@ function Tracker:CheckAll()
 		for _, got in ipairs(newly) do
 			if not got.alerted then
 				local link = select(2, ns.GetItemInfo(got.itemID)) or ("item " .. got.itemID)
-				ns:Print("got " .. link .. "! Ticked off your wishlist.")
+				ns:Print("got " .. link .. Tracker.AfterTries(got.itemID) .. "! Ticked off your wishlist.")
 			end
 		end
 		ns:Fire("WISHLIST_CHANGED")

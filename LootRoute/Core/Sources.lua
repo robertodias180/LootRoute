@@ -244,6 +244,19 @@ local function RowStanding(row)
 	return standing and tonumber(standing) or nil
 end
 
+-- A boss's npc IDs as a set (AtlasLoot gives one ID or a list), for counting kills.
+local function NpcSet(npcID)
+	local list = type(npcID) == "table" and npcID or { npcID }
+	local set
+	for _, id in ipairs(list) do
+		if type(id) == "number" then
+			set = set or {}
+			set[id] = true
+		end
+	end
+	return set
+end
+
 local function DropRate(AL, npcID, itemID)
 	local droprate = AL.Data and AL.Data.Droprate
 	if not droprate or not npcID then
@@ -437,6 +450,7 @@ function Sources:WalkContent(AL, data, module, contentKey, content)
 									boss = bossName,
 									trash = boss.ExtraList and true or nil,
 									rate = DropRate(AL, boss.npcID, itemID),
+									npcs = NpcSet(boss.npcID),
 								})
 							end
 						end

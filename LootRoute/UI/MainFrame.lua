@@ -26,7 +26,7 @@ local function SelectTab(key)
 end
 
 local function Create()
-	frame = W.Window("LootRouteFrame", "LootRoute", 620, 540, "Interface\\Icons\\INV_Misc_Map_01")
+	frame = W.Window("LootRouteFrame", "LootRoute", 620, 540, ns.ICON)
 
 	-- Restore the saved position.
 	local saved = ns.db and ns.db.frame
@@ -74,6 +74,9 @@ local function Create()
 
 	local soundButton = ns.SoundPicker:CreateButton(frame)
 	soundButton:SetPoint("BOTTOMLEFT", 8, 4)
+
+	local minimapCheck = ns.MinimapButton:CreateCheck(frame)
+	minimapCheck:SetPoint("LEFT", soundButton, "RIGHT", 10, 0)
 
 	ns.RouteTab:Create(UI.panels.route)
 	ns.WishlistTab:Create(UI.panels.wishlist)
@@ -127,4 +130,5 @@ ns:On("WISHLIST_CHANGED", RefreshSoon)
 ns:On("SOURCES_READY", RefreshSoon)
 ns:On("ITEM_INFO", RefreshSoon)
 ns:On("RUNS_CHANGED", RefreshSoon)
+ns:On("TRIES_CHANGED", RefreshSoon)
 ns:On("LOCKOUTS_CHANGED", RefreshSoon)

@@ -103,6 +103,11 @@ _G.GetInstanceInfo = function() return "Stormwind", "none", 0, "", 5, 0, false, 
 _G.GetRealZoneText = function() return "" end
 _G.GetNumSavedInstances = function() return 0 end
 _G.RequestRaidInfo = function() end
+_G.Minimap = NewFrame()
+_G.Minimap.GetWidth = function() return 140 end
+_G.Minimap.GetCenter = function() return 1000, 600 end
+_G.Minimap.GetEffectiveScale = function() return 1 end
+_G.GetCursorPosition = function() return 1000, 700 end -- straight above the minimap's centre
 _G.ITEM_QUALITY_COLORS = { [2] = { hex = "|cff1eff00" }, [3] = { hex = "|cff0070dd" }, [4] = { hex = "|cffa335ee" } }
 
 local offsets = {}
@@ -309,4 +314,60 @@ T.test("ui: /lr phase changes the phase", function()
 	SlashCmdList.LOOTROUTE("phase 1")
 	T.eq(ns.Sources.CurrentPhase(), 1)
 	SlashCmdList.LOOTROUTE("sound")
+end)
+
+T.test("ui: killing a boss that drops a wishlist item counts a try, once per kill", function()
+	ns.Tries:Reset()
+	ns:SetWanted(1001, true) -- Gandling (npc 1), not obtained
+	ns.char.obtained[1001] = nil
+	local before = ns.Tries.Get(1001)
+	local event = {}
+	_G.CombatLogGetCurrentEventInfo = function() return unpack(event) end
+	event = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-289-1-1-0000AAAA", "Gandling" }
+	Fire("COMBAT_LOG_EVENT_UNFILTERED")
+	T.eq(ns.Tries.Get(1001), before + 1)
+	Fire("ENCOUNTER_END", 1, "Gandling", 1, 5, 1) -- the same kill as an encounter: not counted again
+	T.eq(ns.Tries.Get(1001), before + 1)
+	event = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-289-1-77-0000BBBB", "Some Rat" }
+	Fire("COMBAT_LOG_EVENT_UNFILTERED")
+	T.eq(ns.Tries.Get(1001), before + 1)
+	T.eq(ns.Tries.Text(1001), before == 0 and "1 try" or (before + 1 .. " tries"))
+
+	ns.Tries:Reset() -- a new kill later on, seen only as an encounter
+	Fire("ENCOUNTER_END", 1, "Gandling", 1, 5, 1)
+	T.eq(ns.Tries.Get(1001), before + 2)
+	Fire("ENCOUNTER_END", 1, "Gandling", 1, 5, 0) -- a wipe isn't a try
+	T.eq(ns.Tries.Get(1001), before + 2)
+
+	SlashCmdList.LOOTROUTE("tries 1001 7")
+	T.eq(ns.Tries.Get(1001), 7)
+	SlashCmdList.LOOTROUTE("tries")
+	ns.UI:Show("route")
+	ns.UI:Show("wishlist")
+
+	-- Obtained items don't count tries any more.
+	ns.char.obtained[1001] = time()
+	ns.Tries:Reset()
+	Fire("ENCOUNTER_END", 1, "Gandling", 1, 5, 1)
+	T.eq(ns.Tries.Get(1001), 7)
+	T.eq(ns.Tries.NpcID("Player-1-0000ABCD"), nil)
+	T.eq(ns.Tries.NpcID("Creature-0-1-289-1-1853-0000ABCD"), 1853)
+end)
+
+T.test("ui: the minimap button is off by default and can be turned on, dragged and off again", function()
+	T.eq(ns.MinimapButton:IsEnabled(), false)
+	T.eq(ns.MinimapButton:Get(), nil)
+	SlashCmdList.LOOTROUTE("minimap")
+	T.eq(ns.MinimapButton:IsEnabled(), true)
+	local button = ns.MinimapButton:Get()
+	T.ok(button and button:IsShown(), "shown")
+	button.scripts.OnDragStart(button)
+	button.scripts.OnUpdate(button)
+	button.scripts.OnDragStop(button)
+	T.eq(math.floor(ns.db.minimap.angle + 0.5), 90)
+	button.scripts.OnEnter(button)
+	button.scripts.OnClick(button, "LeftButton")
+	button.scripts.OnClick(button, "RightButton")
+	ns.MinimapButton:SetEnabled(false)
+	T.eq(button:IsShown(), false)
 end)

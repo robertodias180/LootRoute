@@ -7,8 +7,11 @@ local function AddLine(tooltip, itemID)
 	end
 	local tag = ns.Sets and ns.Sets:Tag(itemID)
 	local text = ns.COLOR .. "LootRoute:|r on your wishlist" .. (tag and (" - " .. tag) or "")
+	local tries = ns.Tries and ns.Tries.Text(itemID) or ""
 	if ns:IsObtained(itemID) then
-		text = text .. " (obtained)"
+		text = text .. (tries ~= "" and (" (obtained after %s)"):format(tries) or " (obtained)")
+	elseif tries ~= "" then
+		text = text .. " - " .. tries
 	end
 	tooltip:AddLine(text)
 end
