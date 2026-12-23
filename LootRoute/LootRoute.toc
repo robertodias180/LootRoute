@@ -2,7 +2,7 @@
 ## Title: LootRoute
 ## Notes: Pick the items you want from AtlasLoot and get a ranked list of where to farm them.
 ## Author: Roberto Dias
-## Version: 0.6.0
+## Version: 0.6.1
 ## IconTexture: Interface\AddOns\LootRoute\Media\Icon
 ## OptionalDeps: AtlasLootClassic
 ## SavedVariables: LootRouteDB

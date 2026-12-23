@@ -48,7 +48,7 @@ of places to farm: places with more of your items (and better drop rates) come f
 12. Phase 1: no MC/BWL/ZG/AQ/Naxx or world boss items in the wizard, no T0.5 pieces; Barrow Deeps, Hyjal and Onyxia
     items do show (`/lr debug` lists raids open / not out); `/lr phase 9` shows everything.
 13. Drop sound: the button at the bottom left opens the list; clicking a sound plays it. Looting a wishlist item plays it.
-14. Tries: kill a boss that drops a wishlist item; chat says "<boss> down: [item] (1 try)", the route and wishlist show
+14. Tries: kill a boss that drops a wishlist item; nothing in chat; the route and wishlist show
     "1 try". A wipe doesn't count; killing it again (new lockout) makes it 2.
 15. Minimap button: off at first; tick "Minimap button" at the bottom; it appears with LootRoute's icon, drags around
     the minimap, left-click opens, right-click opens the wizard. The addons button and the addon list show the icon too.

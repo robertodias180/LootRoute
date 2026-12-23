@@ -104,13 +104,7 @@ function Tries:Kill(npcID, bossName)
 		end
 	end
 	if #counted > 0 then
-		local parts = {}
-		for _, itemID in ipairs(counted) do
-			local link = select(2, ns.GetItemInfo(itemID)) or ("item " .. itemID)
-			table.insert(parts, ("%s (%s)"):format(link, Tries.Text(itemID)))
-		end
-		ns:Print(("%s down: %s"):format(bossName or "boss", table.concat(parts, ", ")))
-		ns:Fire("TRIES_CHANGED")
+		ns:Fire("TRIES_CHANGED") -- quietly: the lists show the new count, nothing goes to chat
 	end
 	return counted
 end
