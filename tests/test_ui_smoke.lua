@@ -376,8 +376,8 @@ T.test("ui: the minimap button is off by default and can be turned on, dragged a
 end)
 
 T.test("ui: no file registers events the WoW: Forever client forbids to addons", function()
-	local toc = assert(io.open("LootRoute/LootRoute.toc")):read("*a")
-	for file in toc:gmatch("[^\r\n]+") do
+	local tocText = assert(io.open("LootRoute/LootRoute.toc")):read("*a")
+	for file in tocText:gmatch("[^\r\n]+") do
 		if not file:match("^##") and file:match("%.lua$") then
 			local code = assert(io.open("LootRoute/" .. file:gsub("\\", "/"))):read("*a")
 			-- Mentions in comments are fine; a quoted event name means it is registered.
