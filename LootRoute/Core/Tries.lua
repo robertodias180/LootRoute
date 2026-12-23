@@ -1,11 +1,11 @@
 local _, ns = ...
 
 -- Counts tries: every kill of a boss that drops an item on your wishlist (one you don't have yet) is one try for it.
--- A kill is seen as the boss dying near you (its npc ID, from the combat log) or as a won boss encounter (its name).
+-- A kill is seen as a won boss encounter (by name) or as looting the boss (by npc ID). Both for one kill count once.
 local Tries = {}
 ns.Tries = Tries
 
-local QUIET_SECONDS = 300 -- one kill shows up as both a death and an encounter end: count it once
+local QUIET_SECONDS = 300 -- one kill shows up as both an encounter end and a loot window: count it once
 local recent = {}         -- [itemID] = GetTime() it was last counted
 local watch               -- { npcs = { [npcID] = true }, names = { [bossName] = true } }, rebuilt when things change
 
@@ -127,24 +127,28 @@ function Tries.NpcID(guid)
 	return tonumber(id)
 end
 
-ns:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED", function()
-	if not CombatLogGetCurrentEventInfo then
+-- No combat log here: WoW: Forever's client doesn't let addons register COMBAT_LOG_EVENT_UNFILTERED (it shows
+-- "LootRoute has been blocked from an action only available to the Blizzard UI"). Kills are seen two other ways:
+-- 1. Looting a boss: the loot window says which creature the loot came from.
+local function OnLootOpened()
+	if not GetNumLootItems or not GetLootSourceInfo then
 		return
 	end
-	local _, subEvent, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
-	if subEvent ~= "UNIT_DIED" then
-		return
+	local watched, seen = Watch(), {}
+	for slot = 1, GetNumLootItems() do
+		local sources = { GetLootSourceInfo(slot) } -- guid, quantity, guid, quantity...
+		for i = 1, #sources, 2 do
+			local npcID = Tries.NpcID(sources[i])
+			if npcID and watched.npcs[npcID] and not seen[npcID] then
+				seen[npcID] = true
+				Tries:Kill(npcID, nil)
+			end
+		end
 	end
-	local npcID = Tries.NpcID(destGUID)
-	if not npcID then
-		return
-	end
-	local watched = Watch()
-	if watched.npcs[npcID] or (destName and watched.names[destName]) then
-		Tries:Kill(npcID, destName)
-	end
-end)
+end
+ns:RegisterEvent("LOOT_OPENED", OnLootOpened)
 
+-- 2. Your group beats a boss encounter (also when someone else loots it).
 ns:RegisterEvent("ENCOUNTER_END", function(_, _, encounterName, _, _, success)
 	if success == 1 and encounterName and Watch().names[encounterName] then
 		Tries:Kill(nil, encounterName)

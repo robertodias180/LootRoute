@@ -40,8 +40,8 @@ Needs **AtlasLoot Forever** (the `AtlasLootClassic` folders) with its Dungeons &
 - **Drop sound**: when a wishlist item drops (your loot window or a group roll) or lands in your bags, LootRoute
   plays a sound and says so in chat and on screen. Pick the sound with the **Drop sound** button at the bottom of the
   window (or `/lr sound`): click a sound to hear it and choose it, or pick "No sound".
-- **Tries**: every kill of a boss that drops an item on your list counts a try for it (seen when the boss dies near
-  you, or when your group wins the encounter; wipes and trash don't count). The count shows on the route, the
+- **Tries**: every kill of a boss that drops an item on your list counts a try for it (seen when your group wins the
+  boss encounter or you loot the boss; wipes and trash don't count). The count shows on the route, the
   wishlist and the item tooltip, and "got X after 7 tries!" when it drops. `/lr tries` lists them;
   `/lr tries <item link> <n>` sets one by hand (e.g. for kills before 0.6.0).
 - **Minimap button** (optional, off by default): tick *Minimap button* at the bottom of the window, or `/lr minimap`.

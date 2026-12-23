@@ -321,15 +321,18 @@ T.test("ui: killing a boss that drops a wishlist item counts a try, once per kil
 	ns:SetWanted(1001, true) -- Gandling (npc 1), not obtained
 	ns.char.obtained[1001] = nil
 	local before = ns.Tries.Get(1001)
-	local event = {}
-	_G.CombatLogGetCurrentEventInfo = function() return unpack(event) end
-	event = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-289-1-1-0000AAAA", "Gandling" }
-	Fire("COMBAT_LOG_EVENT_UNFILTERED")
+	-- Looting Gandling (npc 1): the loot window says where the loot came from.
+	local lootFrom = "Creature-0-1-289-1-1-0000AAAA"
+	_G.GetNumLootItems = function() return 1 end
+	_G.GetLootSlotLink = function() return "|Hitem:5555|h[Junk]|h" end
+	_G.GetLootSourceInfo = function() return lootFrom, 1 end
+	Fire("LOOT_OPENED")
 	T.eq(ns.Tries.Get(1001), before + 1)
 	Fire("ENCOUNTER_END", 1, "Gandling", 1, 5, 1) -- the same kill as an encounter: not counted again
 	T.eq(ns.Tries.Get(1001), before + 1)
-	event = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-289-1-77-0000BBBB", "Some Rat" }
-	Fire("COMBAT_LOG_EVENT_UNFILTERED")
+	lootFrom = "Creature-0-1-289-1-77-0000BBBB" -- a rat
+	ns.Tries:Reset()
+	Fire("LOOT_OPENED")
 	T.eq(ns.Tries.Get(1001), before + 1)
 	T.eq(ns.Tries.Text(1001), before == 0 and "1 try" or (before + 1 .. " tries"))
 
@@ -370,4 +373,15 @@ T.test("ui: the minimap button is off by default and can be turned on, dragged a
 	button.scripts.OnClick(button, "RightButton")
 	ns.MinimapButton:SetEnabled(false)
 	T.eq(button:IsShown(), false)
+end)
+
+T.test("ui: no file registers events the WoW: Forever client forbids to addons", function()
+	local toc = assert(io.open("LootRoute/LootRoute.toc")):read("*a")
+	for file in toc:gmatch("[^\r\n]+") do
+		if not file:match("^##") and file:match("%.lua$") then
+			local code = assert(io.open("LootRoute/" .. file:gsub("\\", "/"))):read("*a")
+			-- Mentions in comments are fine; a quoted event name means it is registered.
+			T.ok(not code:find('"COMBAT_LOG_EVENT', 1, true), file .. " registers the combat log")
+		end
+	end
 end)
